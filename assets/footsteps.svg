@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 208" width="1080" height="208" role="img" aria-labelledby="title">
+ <title id="title">Footsteps</title>
+ <defs>
+  <g id="print" fill="currentColor">
+   <path d="M1 12 C1 4 5-1 13 0 S25 6 23 17 L20 30 H3 Z"/>
+   <path d="M4 34 H20 V39 Q19 46 12 46 Q4 46 4 39 Z"/>
+  </g>
+ </defs>
+ <rect width="1080" height="208" fill="#bad4f3"/>
+ <g color="#10253a">
+  <use href="#print" transform="translate(47 94) rotate(-14) scale(1.23)"/>
+  <use href="#print" transform="translate(94 52) rotate(15) scale(1.23)"/>
+ </g>
+ <g font-family="Arial, Helvetica, sans-serif" fill="#10253a">
+  <text x="144" y="134" font-weight="bold" font-size="94" letter-spacing="-4">Footsteps</text>
+  <g color="#446c94">
+   <use href="#print" transform="translate(615 142) rotate(62) scale(.64)"/>
+   <use href="#print" transform="translate(633 104) rotate(51) scale(.64)"/>
+   <use href="#print" transform="translate(682 102) rotate(52) scale(.64)"/>
+   <use href="#print" transform="translate(703 67) rotate(57) scale(.64)"/>
+   <use href="#print" transform="translate(757 82) rotate(74) scale(.64)"/>
+   <use href="#print" transform="translate(792 56) rotate(91) scale(.64)"/>
+  </g>
+  <g transform="translate(839 26) scale(.94)">
+   <path fill="#e8a431" d="M0 0H77L90 14H189V160H0Z" transform="rotate(-11 95 81)"/>
+   <rect width="198" height="138" y="9" rx="4" fill="#f8efd4" transform="rotate(-4 99 78)"/>
+   <g transform="rotate(7 100 80)">
+    <rect width="195" height="147" y="6" x="4" fill="#9e977b" opacity=".4" rx="4"/>
+    <rect width="195" height="147" y="3" x="4" fill="#fffdf5" rx="4"/>
+    <path stroke="#1b3147" stroke-width="7" d="M24 31h94"/>
+    <path stroke="#bad4f3" stroke-width="2" d="M24 51h155M24 78h155M24 105h155M24 132h155"/>
+    <path stroke="#ffdc54" stroke-width="13" d="M39 68l88-2M39 94l111-1"/>
+    <path stroke="#1b3147" stroke-width="3.5" d="M42 67h80M42 94h105M42 121h68"/>
+    <g fill="#2358ab"><circle cx="28" cy="67" r="4"/><circle cx="28" cy="94" r="4"/><circle cx="28" cy="121" r="4"/></g>
+    <path d="M177 4V0a8 8 0 0 0-16 0v36a6 6 0 0 0 12 0V10a4 4 0 0 0-8 0v21" fill="none" stroke="#727269" stroke-width="2.8" stroke-linecap="round"/>
+   </g>
+  </g>
+ </g>
+</svg>

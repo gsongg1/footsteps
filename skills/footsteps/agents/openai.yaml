@@ -1,0 +1,4 @@
+interface:
+  display_name: "Footsteps"
+  short_description: "Find people who made a similar career move"
+  default_prompt: "Use $footsteps to find someone who made the career move I am considering."
