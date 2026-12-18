@@ -1,6 +1,6 @@
 # Find and verify people
 
-Use the assistant's built-in web search. The scripts run offline. They never fetch pages, verify claims, or require a connector. If search is unavailable, explain that and offer to compare histories supplied in chat. Never use a login, scrape profiles, spend credits, or contact anyone.
+Use the agent's built-in web search. The scripts run offline. They never fetch pages, verify claims, or require a connector. If search is unavailable, explain that and offer to compare histories supplied in chat. Never use a login, scrape profiles, spend credits, or contact anyone.
 
 ## Discover leads
 
@@ -28,7 +28,7 @@ Search in rounds. Never include the user's name, URL, identifiers or prior caree
 2. Before searching again, identify the gap. For missing leads try a personal portfolio query or another school alias. For missing work history try the query with “previously”. For one missing fact, check a specific person's university record or current employer page. Keep the school, employers and any required role fixed. Skip queries and pages already checked.
 3. Stop after covering the requested employers and finding enough verified matches. For a request for one introduction, give the first supported recommendation and explain missing history. If new queries stop adding evidence, finish with fewer people and explain the gap.
 
-Without Node, start with the employer, any required role and familiar school name. Add the full school name with “personal site portfolio” or “previously” as needed. Search operators vary by assistant.
+Without Node, start with the employer, any required role and familiar school name. Add the full school name with “personal site portfolio” or “previously” as needed. Search operators vary by agent.
 
 If the user changes only their prior roles or topic priorities, reuse the verified histories in this conversation and rerank locally. Recheck sources when facts may have changed or the user asks for a fresh search. Never save profiles between chats.
 

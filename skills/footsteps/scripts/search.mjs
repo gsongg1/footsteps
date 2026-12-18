@@ -56,7 +56,7 @@ function publicSource(source) {
   } catch {return false}
 }
 
-// The assistant checks that each fact supports the user's topic. Keep one source
+// The agent checks that each fact supports the user's topic. Keep one source
 // per topic so repeated mentions cannot inflate a background comparison.
 function connectionsFor(person,topics,web) {
   const facts=new Map()
