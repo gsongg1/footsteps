@@ -1,6 +1,6 @@
-![Footsteps](assets/footsteps.svg)
+# Footsteps
 
-Find people from your school who took a similar path to the job you want. Footsteps runs in your AI assistant and suggests what to ask each person.
+Find people from your school who took a similar path to the job you want. Footsteps uses your AI assistant’s web search and suggests what to ask each person.
 
 ## Install
 
