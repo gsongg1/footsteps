@@ -23,13 +23,38 @@ function directory(value) {
   return /(^|\.)linkedin\.com(\/|$)/i.test(value) ? null : value
 }
 
-export function plan({school,schoolAliases=[],target,companies,directories}) {
+// Never silently drop a requested title or widen an existing role search.
+export function isPathSearch({intent='role',target,targetVariants}) {
+  if (intent==='role') return false
+  if (intent!=='path' || target!=null || targetVariants?.length)
+    throw Error('Choose a role with a target, or a path without a target')
+  return true
+}
+
+function pathPlan(employers,schools,full,directories,publicFocus) {
+  const field=publicFocus==null?'':' '+phrase(publicFocus)
+  const discovery=[],followUp=[]
+  for (const company of employers) {
+    const name=company.slice(1,-1)
+    const site=directory(directories?.[name])
+    const broad=phrase('at '+name)+' '+schools[0]
+    discovery.push((site ? 'site:'+site+' '+full : broad)+field)
+    followUp.push(company+' '+full+field+' previously personal site -jobs -site:linkedin.com')
+    if (site || field) followUp.push(broad)
+    for (const alias of schools.slice(1)) followUp.push(company+' '+alias+' alumni')
+  }
+  return {discovery,followUp}
+}
+
+export function plan(input) {
+  const {school,schoolAliases=[],target,companies,directories}=input
   if (!Array.isArray(companies) || companies.length<1 || companies.length>3 ||
       !Array.isArray(schoolAliases)) throw Error('Check companies and aliases')
   const schools=distinct([school,...schoolAliases])
   const employers=distinct(companies)
-  const role=phrase(target)
   const full=schools.reduce((a,b)=>a.length>=b.length?a:b)
+  if (isPathSearch(input)) return pathPlan(employers,schools,full,directories,input.publicFocus)
+  const role=phrase(target)
   const deferred=[]
   const discovery=employers.map(company=>{
     const general=[company,role,schools[0]].join(' ')

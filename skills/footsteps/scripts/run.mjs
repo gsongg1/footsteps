@@ -21,6 +21,6 @@ async function run(command,firstRole) {
 try {
   console.log(JSON.stringify(await run(process.argv[2],process.argv[3]),null,2))
 } catch {
-  console.error('Invalid input. Use demo or design, or pass JSON on stdin for plan or ranking. See references/discovery.md and references/input.md.')
+  console.error('Invalid input. Use demo, path-demo or design, or pass JSON on stdin for plan or ranking. See references/discovery.md and references/input.md.')
   process.exitCode=1
 }

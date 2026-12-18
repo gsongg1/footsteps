@@ -8,6 +8,14 @@ function profile(id,name,school,company,title,steps) {
 const product=(id,name,steps,school='UBC')=>profile(id,name,school,'Cedar AI','Product Manager',steps)
 const editor=(id,name,school,steps)=>profile(id,name,school,'North Pier Studios','Editor',steps)
 export const examples=[
+  {slug:'path-demo',intent:'path',school:'Harbour University',asOf:'2026-12',
+   companies:['Cedar AI'],roles:['Data Engineer','Product Manager'],topics:['Biology'],
+   people:[
+    profile('a','Kai Lane','Harbour University','Cedar AI','Partnerships Lead',['Data Engineer','Product Manager']),
+    {...profile('b','Reese Ray','Harbour University','Cedar AI','Research Scientist',['Research Assistant']),
+     connections:[{topic:'Biology',detail:'Built a tool for biologists to inspect DNA sequencing errors'}]},
+    profile('c','Sam Reed','Harbour University','Cedar AI','Designer',['Illustrator'])
+   ]},
   {slug:'demo',school:'UBC',schoolAliases:['The University of British Columbia'],asOf:'2026-12',
    companies:['Cedar AI'],target:'Product Manager',roles:['Data Analyst','AI Product Manager'],
    options:['Data Analyst','Sales Operations','Design Researcher'],

@@ -1,4 +1,4 @@
-import {otherSchoolQueries} from './discovery.mjs'
+import {isPathSearch,otherSchoolQueries} from './discovery.mjs'
 
 const key = s => typeof s === 'string' ? s.normalize('NFKC').toLowerCase().trim().replace(/[\s.,]+/gu,' ') : ''
 function compare(a,b) {
@@ -56,16 +56,43 @@ function publicSource(source) {
   } catch {return false}
 }
 
+// The assistant checks that each fact supports the user's topic. Keep one source
+// per topic so repeated mentions cannot inflate a background comparison.
+function connectionsFor(person,topics,web) {
+  const facts=new Map()
+  for (const entry of person.connections||[]) {
+    const topic=key(entry?.topic)
+    if (!topics.has(topic) || !key(entry.detail) || facts.has(topic) ||
+        (web && !publicSource(entry.source))) continue
+    const fact={topic:topics.get(topic),detail:entry.detail}
+    if (web) fact.source=entry.source
+    facts.set(topic,fact)
+  }
+  return [...topics.keys()].filter(k=>facts.has(k)).map(k=>facts.get(k))
+}
+
 export function search(input) {
-  const {school,schoolAliases=[],roles,target,companies,people,incomplete=false,
+  const path=isPathSearch(input)
+  const {school,schoolAliases=[],roles=[],target,companies,people,incomplete=false,
     asOf=new Date().toISOString().slice(0,7)}=input
-  if (!key(school)||!key(target)||!Array.isArray(companies)||companies.length<1||
-    companies.length>3||companies.some(c=>!key(c))||!Array.isArray(roles)||!roles.length||
+  if (!key(school)||(!path&&!key(target))||!Array.isArray(companies)||companies.length<1||
+    companies.length>3||companies.some(c=>!key(c))||!Array.isArray(roles)||(!path&&!roles.length)||
     roles.some(t=>!key(t))||!Array.isArray(people)||!month(asOf)) throw Error('Check school, roles, target, companies, date and people')
   if (input.mode!==undefined && input.mode!=='web') throw Error('Unknown mode')
   const web=input.mode==='web'
   const coverage={reviewed:0,unverifiedJob:0,unverifiedSchool:0,eligible:0}
   const schools=[school,...schoolAliases].map(key).filter(Boolean)
+  const topics=new Map()
+  if (path) {
+    if (input.topics!==undefined && !Array.isArray(input.topics)) throw Error('Expected a topic list')
+    coverage.noOverlap=0
+    coverage.otherSchool=0
+    const excluded=new Set([...schools,...companies.map(key)])
+    for (const topic of input.topics||[]) {
+      if (key(topic) && !excluded.has(key(topic))) topics.set(key(topic),topic.trim())
+    }
+    if (!roles.length && !topics.size) throw Error('Provide a role or background topic')
+  }
   const aliases=new Map()
   for(const group of input.equivalents||[]) {
     for(const t of group) {
@@ -86,7 +113,7 @@ export function search(input) {
         (url && url===self)||seenIds.has(p.id)||seenUrls.has(url)) continue
     const education=(p.education||[]).filter(e=>key(e?.school) && e.attended!==false && (!web || publicSource(e.source)))
     const jobs=(p.experience||[]).filter(e=>e && (!web || publicSource(e.source)))
-    const job=jobs.find(e=>employers.has(key(e.company)) && destinations.has(roleKey(e.title))
+    const job=jobs.find(e=>employers.has(key(e.company)) && key(e.title) && (path || destinations.has(roleKey(e.title)))
       && e.current!==false && e.endDate===null && (e.startDate==null ? web && e.current===true
         : month(e.startDate) && month(e.startDate)<=asOf))
     if (job && p.hit && ['name','company','title'].some(k=>key(p.hit[k])&&key(p.hit[k])!==key(k==='name'?p.name:job[k]))) continue
@@ -99,15 +126,30 @@ export function search(input) {
       coverage.unverifiedSchool++
       continue
     }
-    seenIds.add(p.id)
-    if (url) seenUrls.add(url)
-    coverage.eligible++
     const shared=education.find(e=>schools.includes(key(e.school)))
+    if (path && !shared) {
+      coverage.otherSchool++
+      continue
+    }
     const schoolRecord=shared||education[0]
     const prior=collapse(previousJobs(jobs,job)).slice(-10)
     const sources=web?[...new Set([job.source,schoolRecord.source,...jobs.filter(e=>prior.includes(e.title)).map(e=>e.source)])]:[]
     const match={url:web?job.source:url,sources,id:p.id,name:p.name,school:schoolRecord.school,title:job.title,company:job.company,
       prior,...align(mine,prior,roleKey)}
+    if (path) {
+      match.connections=connectionsFor(p,topics,web)
+      if (!match.count && !match.connections.length) {
+        coverage.noOverlap++
+        continue
+      }
+      match.basis=match.count>1?'sequence':match.count?'role':'background'
+      for (const fact of match.connections) {
+        if (web && !sources.includes(fact.source)) sources.push(fact.source)
+      }
+    }
+    seenIds.add(p.id)
+    if (url) seenUrls.add(url)
+    coverage.eligible++
     if (web && url && publicSource(p.linkedinSource)) {
       match.linkedinUrl=url
       match.linkedinSource=p.linkedinSource
@@ -119,7 +161,9 @@ export function search(input) {
         ? "Which skill from your "+sharedRoles[0]+" role has helped most at "+job.company+"?"
         : "What project best prepared you for your "+job.title+" role at "+job.company+"?"
     // Use explicit work history for conversation only. No dates or roles inferred.
-    if (web && !sharedRoles.length) {
+    if (path && !sharedRoles.length) {
+      match.question="What did you learn from "+match.connections[0].topic+" that you still use at "+job.company+"?"
+    } else if (web && !sharedRoles.length) {
       const past=p.previousEmployers?.find(e=>key(e?.company) &&
         key(e.company)!==key(job.company) && publicSource(e.source))
       if (past) {
@@ -132,11 +176,13 @@ export function search(input) {
     bucket.push(match)
   }
   const pool=exact.length||incomplete||input.schoolOnly ? exact : other
+  pool.sort((a,b)=>compare(a,b) ||
+    (path ? b.connections.length-a.connections.length : 0) || a.id.localeCompare(b.id))
   const result={group:exact.length?'school':pool.length?'other':'none',incomplete,
-    mine,matches:pool.sort((a,b)=>compare(a,b)||a.id.localeCompare(b.id)).slice(0,3)}
+    mine,matches:pool.slice(0,3)}
   if (web) {
     result.coverage=coverage
-    if (!pool.length && !input.schoolOnly && !incomplete && !input.expanded)
+    if (!path && !pool.length && !input.schoolOnly && !incomplete && !input.expanded)
       result.otherSchoolQueries=otherSchoolQueries(input)
   }
   return result

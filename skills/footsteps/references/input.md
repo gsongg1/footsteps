@@ -32,3 +32,34 @@ For a broad role family, list relevant seniority variants under targetVariants, 
 The coverage object counts reviewed records after exclusions. unverifiedJob counts records without a supported current destination. unverifiedSchool counts the remaining records without documented education. eligible includes people at other schools before filtering and the three-person limit. For an interrupted search set incomplete even if there are some results. Set expanded after one broader search to stop further queries.
 
 When a bio explicitly names past employers but lacks dates or titles, optionally include `previousEmployers` on that person. Each item needs `company` and `source` from an opened public bio. List the most relevant employer first. Returned `context` can support a question when there are no shared dated roles. It never changes ranking or establishes the order of jobs.
+
+## Choose one intent per request
+
+`intent` selects the search. `mode: "web"` separately requires public evidence. Existing requests with a target and no intent use role matching. Pass the whole pool together so the matcher can compare people across employers.
+
+- **Role** requires `target`. Keep its current title constraint and order eligible people by shared earlier work. Other schools are a fallback only after a completed miss and only when the school is not strict.
+- **Path** requires `intent: "path"`. Omit `target` and `targetVariants`. Keep the user's school and one to three employers. Include `roles` in order, `topics` or both. Use an empty role list if only topics are known. Never silently switch intents.
+
+### Path example with fictional evidence
+
+```json
+{
+  "intent":"path", "mode":"web", "school":"Harbour University",
+  "roles":["Data Engineer","Product Manager"], "topics":["Biology","Data pipelines"],
+  "companies":["Cedar AI"],
+  "people":[{
+    "id":"p01", "name":"Reese Ray",
+    "education":[{"school":"Harbour University","source":"https://example.org/alumni"}],
+    "experience":[{"title":"Research Scientist","company":"Cedar AI","current":true,
+      "endDate":null,"source":"https://example.org/team"}],
+    "connections":[{"topic":"Biology","detail":"Built a tool to inspect DNA sequencing errors",
+      "source":"https://example.org/project"}]
+  }]
+}
+```
+
+Choose distinct, specific topics from the user's confirmed education and work before reviewing candidates. Use a short field or activity such as “product management” or “building data pipelines”. Avoid broad labels such as “tech”, the company, the school, personal attributes or a generic interest in AI. Do not split one similarity into synonyms.
+
+Each connection must use one of those topics, a concrete supporting fact in `detail`, and, in web mode, its opened public `source`. Verify that the fact actually supports the topic. The matcher checks the topic label and URL syntax. It cannot check the page's contents. Keep unsupported, contradictory or merely inferred connections out. For supplied histories, omit `mode` and use only facts the user supplied.
+
+A person needs a known current job at a selected company, attendance at the selected school, and either a shared earlier role in the dated comparison or a supported connection. Dated alignment takes priority, followed by the number of distinct supported topics, then ID. Report `basis` accurately. `sequence` means at least two aligned roles, `role` means one and `background` means topics alone. Missing or overlapping dates never establish a sequence. The example qualifies through biology alone. In web mode `coverage.otherSchool` and `coverage.noOverlap` count exclusions before `eligible`.
