@@ -1,6 +1,6 @@
 # Footsteps
 
-Find people from your school who took a similar path to the job you want. Footsteps uses your AI assistant’s web search and suggests what to ask each person.
+Find up to three alumni at companies you’re curious about. Footsteps shows where your careers overlap and suggests a question you can ask each person.
 
 ## Install
 
@@ -8,10 +8,10 @@ Find people from your school who took a similar path to the job you want. Footst
 npx skills add gsongg1/footsteps -g
 ```
 
-Choose your assistant when prompted. The `-g` flag makes Footsteps available across projects.
+Choose your assistant when prompted. Use [Node.js](https://nodejs.org/) 20+ and enable web search for live results.
 
 <details>
-<summary>Install for Codex, Claude Code, Cursor, or another assistant</summary>
+<summary>Commands for Codex, Claude Code, Cursor, Copilot, Gemini CLI, OpenCode and Windsurf</summary>
 
 | Assistant | Command |
 | --- | --- |
@@ -25,21 +25,36 @@ Choose your assistant when prompted. The `-g` flag makes Footsteps available acr
 
 </details>
 
-You’ll need [Node.js](https://nodejs.org/) 20+ for the installer and local ranking. You can also [copy the prompt](skills/footsteps/references/prompt.txt) into a chat with web search. No Footsteps account or API key required.
+To try it without installing, paste [this prompt](skills/footsteps/references/prompt.txt) into a chat with web search.
 
-## Try it
+## Who should I talk to first?
 
-Open a new chat with web search enabled and ask something like this.
+Start a new chat and try either request. Footsteps picks the search from your wording.
 
-> Use Footsteps. I studied at UBC and went from QA engineer to backend engineer. Who else from UBC took a similar path and now works as a software engineer at Anthropic? Who should I talk to first, and what should I ask?
+**I know the job I want**
+
+> Use Footsteps. I went to UBC and moved from QA to backend engineering. Find UBC alumni who work as software engineers at Anthropic. Who took a similar route?
+
+**I know the companies, but I’m open to different roles**
+
+> Use Footsteps. I studied statistics at Waterloo and moved from analytics to product management. Which Waterloo alumni at Anthropic, OpenAI, or Google DeepMind have a background like mine? What should I ask them?
+
+## Why look beyond job titles?
+
+A search for current product managers would miss Kai, the first recommendation in the fictional path demo.
+
+> **Kai Lane · Partnerships Lead at Cedar AI**
+>
+> You both went from data engineering into product management. Kai then moved into partnerships.
+>
+> “What’s one decision you made differently as a PM because you’d worked as a data engineer?”
+
+Try it in your assistant with `Use Footsteps to show me the fictional path demo.`
 
 ## How it works
 
-1. **Find alumni.** Your assistant searches for your target role at up to three companies and checks personal sites if the first results are sparse.
-2. **Verify the details.** It checks employer pages, university records, and personal sites for the current job and school. If it can’t verify both, it skips that person.
-3. **Compare career paths.** Footsteps ranks people by the roles you share in the same order. In this example, someone who went from QA to backend ranks ahead of someone who only worked in backend.
-4. **Pick a conversation.** You get up to three people, links to the evidence, and a question tailored to each person. When someone’s website links to LinkedIn, you get that link too. Footsteps never contacts anyone.
+- **Role search** keeps the current job fixed. If nobody from your school qualifies, you may see other schools in a separate section. Say “UBC only” to keep it strict.
+- **Path search** keeps your school and companies fixed. Shared jobs in the same order rank first. A related project or field can also qualify, with an explanation of where your paths differ.
+- **Check the evidence.** Your assistant opens public bios and links to sources for school, work, and career history. Missing dates limit what it can compare. You can refine the shortlist in the same chat.
 
-For someone who made both moves, you might ask *“What’s one habit from your QA days that still helps you debug code at Anthropic?”*
-
-You can change your past roles in the same chat to rerank the people already found. If a completed search finds no match from your school, Footsteps lists other schools separately. Say “UBC only” to keep the search strict.
+Footsteps runs in your assistant. It needs no separate account or API key. It doesn’t log into LinkedIn or message anyone. When a public bio links to someone’s LinkedIn profile, you can open it yourself.
