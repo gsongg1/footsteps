@@ -84,7 +84,7 @@ export function search(input) {
     const url=profileUrl(p.linkedinUrl)
     if (!key(p.id)||!key(p.name)||p.self||p.conflict||(p.linkedinUrl&&!url)||
         (url && url===self)||seenIds.has(p.id)||seenUrls.has(url)) continue
-    const education=(p.education||[]).filter(e=>key(e?.school) && (!web || publicSource(e.source)))
+    const education=(p.education||[]).filter(e=>key(e?.school) && e.attended!==false && (!web || publicSource(e.source)))
     const jobs=(p.experience||[]).filter(e=>e && (!web || publicSource(e.source)))
     const job=jobs.find(e=>employers.has(key(e.company)) && destinations.has(roleKey(e.title))
       && e.current!==false && e.endDate===null && (e.startDate==null ? web && e.current===true
@@ -118,6 +118,16 @@ export function search(input) {
       : sharedRoles.length
         ? "Which skill from your "+sharedRoles[0]+" role has helped most at "+job.company+"?"
         : "What project best prepared you for your "+job.title+" role at "+job.company+"?"
+    // Use explicit work history for conversation only. No dates or roles inferred.
+    if (web && !sharedRoles.length) {
+      const past=p.previousEmployers?.find(e=>key(e?.company) &&
+        key(e.company)!==key(job.company) && publicSource(e.source))
+      if (past) {
+        match.context={company:past.company,source:past.source}
+        if (!sources.includes(past.source)) sources.push(past.source)
+        match.question="What is one practice from "+past.company+" that you still use at "+job.company+"?"
+      }
+    }
     const bucket=shared?exact:other
     bucket.push(match)
   }

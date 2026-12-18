@@ -35,11 +35,11 @@ Open a new chat with web search enabled and ask something like this.
 
 ## How it works
 
-1. **Find alumni.** Your assistant searches for your target role at up to three companies using both the short and full names of your school.
+1. **Find alumni.** Your assistant searches for your target role at up to three companies and checks personal sites if the first results are sparse.
 2. **Verify the details.** It checks employer pages, university records, and personal sites for the current job and school. If it can’t verify both, it skips that person.
 3. **Compare career paths.** Footsteps ranks people by the roles you share in the same order. In this example, someone who went from QA to backend ranks ahead of someone who only worked in backend.
 4. **Pick a conversation.** You get up to three people, links to the evidence, and a question tailored to each person. When someone’s website links to LinkedIn, you get that link too. Footsteps never contacts anyone.
 
 For someone who made both moves, you might ask *“What’s one habit from your QA days that still helps you debug code at Anthropic?”*
 
-If a completed search finds no match from your school, Footsteps lists other schools separately. Say “UBC only” to keep the search strict.
+You can change your past roles in the same chat to rerank the people already found. If a completed search finds no match from your school, Footsteps lists other schools separately. Say “UBC only” to keep the search strict.

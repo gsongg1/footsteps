@@ -22,10 +22,10 @@ function record(id) {
 test('the search plan excludes personal details and keeps the school in every initial query',()=>{
   const request={...goal,companies:['Anthropic','Example','Cedar'],name:'Secret Name',roles:['Private Job'],selfUrl:'https://example.org/private'}
   const {discovery,followUp}=run(request,'plan')
-  assert.equal(discovery.length,6)
+  assert.equal(discovery.length,3)
   for (const company of request.companies) {
     for (const campus of [goal.school,...goal.schoolAliases])
-      assert.ok(discovery.includes('"'+company+'" "Software Engineer" "'+campus+'"'))
+      assert.ok([...discovery,...followUp].includes('"'+company+'" "Software Engineer" "'+campus+'"'))
   }
   for(const q of [...discovery,...followUp]) {
     assert.match(q,/UBC|University of British Columbia/)
@@ -92,4 +92,73 @@ test('a partial biography stays out of a school-only shortlist even with a publi
   assert.equal(r.coverage.unverifiedJob,1)
   assert.equal(r.otherSchoolQueries,undefined)
   assert.doesNotMatch(JSON.stringify(r),/example-person/)
+})
+
+test('start with one query per distinct employer and defer alias searches',()=>{
+  const {discovery,followUp}=plan({...goal,schoolAliases:['ubc','University of British Columbia'],companies:['Anthropic','anthropic','Cedar']})
+  assert.deepEqual(discovery,['"Anthropic" "Software Engineer" "UBC"','"Cedar" "Software Engineer" "UBC"'])
+  for (const query of followUp.slice(0,2)) assert.match(query, /University of British Columbia.*personal site portfolio/i)
+  assert.deepEqual(followUp.slice(2,4),['"Anthropic" "Software Engineer" "University of British Columbia"','"Cedar" "Software Engineer" "University of British Columbia"'])
+  assert.equal(new Set([...discovery,...followUp].map(q=>q.toLowerCase())).size,discovery.length+followUp.length)
+  assert.equal(followUp.length,6)
+})
+
+test('a sourced previous employer can ground a question without inventing a role or step',()=>{
+  const p=record('partial')
+  p.experience=[{title:goal.target,company:query.companies[0],current:true,endDate:null,source:team}]
+  const find=()=>search({...query,people:[p]}).matches[0]
+  const before=find()
+  p.previousEmployers=[
+    {company:'Unverified',source:'javascript:alert(1)'},
+    {company:query.companies[0],source:team},
+    {company:'Example Studio',source:history}
+  ]
+  const after=find()
+  assert.deepEqual(after.prior,[])
+  assert.deepEqual(after.pairs,[])
+  assert.equal(after.count,0)
+  assert.equal(after.direct,0)
+  assert.equal(after.recent,0)
+  assert.deepEqual(after.context,{company:'Example Studio',source:history})
+  assert.match(after.question,/Example Studio.*Fictional Labs/)
+  assert.deepEqual(after.sources,[team,bio,history])
+  assert.deepEqual(before.sources,[team,bio])
+  assert.doesNotMatch(JSON.stringify(after),/Unverified/)
+})
+
+test('a shared role question takes priority over a background employer',()=>{
+  const p=record('dated')
+  p.previousEmployers=[{company:'Example Studio',source:team}]
+  const m=search({...query,people:[p]}).matches[0]
+  assert.match(m.question,/QA Engineer.*Backend Engineer/)
+  assert.equal(m.context,undefined)
+})
+
+test('a teaching connection and an internship cannot qualify as attendance and a full-time job',()=>{
+  const lecturer=record('guest')
+  lecturer.education[0].attended=false
+  const intern=record('intern')
+  intern.experience[0].title='Software Engineer Intern'
+  const r=run({...query,people:[lecturer,intern],schoolOnly:true})
+  assert.deepEqual(r.matches,[])
+  assert.equal(r.coverage.unverifiedSchool,1)
+  assert.equal(r.coverage.unverifiedJob,1)
+})
+
+test('known employer directories replace a broad query without exposing private inputs',()=>{
+  const request={...goal,companies:['Cedar','Lake'],directories:{Cedar:'staff.example.org/people'},roles:['Private history']}
+  const plan=run(request,'plan')
+  assert.deepEqual(plan.discovery,['site:staff.example.org/people "University of British Columbia" "Software Engineer"','"Lake" "Software Engineer" "UBC"'])
+  assert.ok(plan.followUp.includes('"Cedar" "Software Engineer" "UBC"'))
+  for (const Cedar of ['example.org "x"','https://example.org/?token=x','www.linkedin.com/in/me','example.com/%0a','127.0.0.1']) {
+    const ordinary=run({...request,directories:{Cedar}},'plan')
+    assert.equal(ordinary.discovery[0],'"Cedar" "Software Engineer" "UBC"')
+  }
+})
+
+test('an additional search can target missing work history without using the user’s previous jobs',()=>{
+  const {followUp}=run({...goal,roles:['Private job']},'plan')
+  assert.ok(followUp.some(q=>q.includes('previously') && q.includes('"University of British Columbia"') && q.includes('"Anthropic"')))
+  assert.ok(followUp.every(q=>!q.includes('Private job')))
+  assert.equal(followUp.length,3)
 })

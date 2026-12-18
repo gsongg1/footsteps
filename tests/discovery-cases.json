@@ -1,0 +1,22 @@
+[
+  {"school":"UBC","schoolAliases":["University of British Columbia"],"companies":["Anthropic"],"target":"Software Engineer","roles":["QA Engineer","Backend Engineer"]},
+  {"school":"UBC","schoolAliases":["University of British Columbia"],"companies":["Google DeepMind"],"target":"Research Scientist","roles":["Research Assistant","Postdoc"]},
+  {"school":"Waterloo","schoolAliases":["University of Waterloo"],"companies":["Stripe"],"target":"Software Engineer","roles":["Software Engineer Intern","Software Engineer"]},
+  {"school":"Columbia","schoolAliases":["Columbia University"],"companies":["The New York Times"],"target":"Reporter","roles":["Editorial Intern","Reporter"]},
+  {"school":"MIT","schoolAliases":["Massachusetts Institute of Technology"],"companies":["OpenAI"],"target":"Research Scientist","roles":["Research Assistant","Research Scientist"]},
+  {"school":"Stanford","schoolAliases":["Stanford University"],"companies":["Google"],"target":"Software Engineer","roles":["Software Engineer Intern","Software Engineer"]},
+  {"school":"Northwestern","schoolAliases":["Northwestern University"],"companies":["The Washington Post"],"target":"Reporter","roles":["Editorial Intern","Reporter"],"directories":{"The Washington Post":"washingtonpost.com/people"}},
+  {"school":"CMU","schoolAliases":["Carnegie Mellon University"],"companies":["Microsoft"],"target":"Researcher","roles":["Research Intern","Postdoctoral Researcher"],"directories":{"Microsoft":"microsoft.com/en-us/research/people"}},
+  {"school":"UW Seattle","schoolAliases":["University of Washington"],"companies":["Microsoft"],"target":"Software Engineer","roles":["Software Engineer Intern","Developer"]},
+  {"school":"UC Berkeley","schoolAliases":["University of California, Berkeley"],"companies":["Meta"],"target":"Product Designer","roles":["UX Researcher","UX Designer"]},
+  {"school":"Waterloo","schoolAliases":["University of Waterloo"],"companies":["Google"],"target":"Product Manager","roles":["Software Engineer","Product Manager"]},
+  {"school":"RISD","schoolAliases":["Rhode Island School of Design"],"companies":["Apple"],"target":"Designer","roles":["Graphic Designer"]},
+  {"school":"SAIC","schoolAliases":["School of the Art Institute of Chicago"],"companies":["Art Institute of Chicago"],"target":"Curator","roles":["Curatorial Assistant"],"directories":{"Art Institute of Chicago":"artic.edu"}},
+  {"school":"Harvard Law School","schoolAliases":[],"companies":["Latham & Watkins"],"target":"Partner","roles":["Associate","Counsel"],"directories":{"Latham & Watkins":"lw.com/en/people"}},
+  {"school":"Oxford","schoolAliases":["University of Oxford"],"companies":["BBC"],"target":"Correspondent","roles":["Reporter"]},
+  {"school":"Yale","schoolAliases":["Yale University"],"companies":["Stanford University"],"target":"Professor","roles":["Postdoctoral Fellow","Assistant Professor"],"directories":{"Stanford University":"profiles.stanford.edu"}},
+  {"school":"Penn","schoolAliases":["University of Pennsylvania"],"companies":["Goldman Sachs"],"target":"Managing Director","roles":["Analyst","Associate"]},
+  {"school":"U of T","schoolAliases":["University of Toronto"],"companies":["Shopify"],"target":"Software Engineer","roles":["Developer","Software Engineer"]},
+  {"school":"UC Berkeley","schoolAliases":["University of California, Berkeley"],"companies":["UC San Diego"],"target":"Professor","roles":["Research Assistant","Assistant Professor"],"directories":{"UC San Diego":"ucsd.edu"}},
+  {"school":"Michigan Law","schoolAliases":["University of Michigan Law School"],"companies":["Kirkland & Ellis"],"target":"Associate","roles":["Law Clerk"],"directories":{"Kirkland & Ellis":"kirkland.com"}}
+]

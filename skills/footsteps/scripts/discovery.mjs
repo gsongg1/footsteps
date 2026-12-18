@@ -6,24 +6,53 @@ function phrase(value) {
   return '"'+clean+'"'
 }
 
-export function plan({school,schoolAliases=[],target,companies}) {
+function distinct(values) {
+  const terms=new Map()
+  for (const value of values) {
+    const term=phrase(value)
+    const key=term.toLowerCase()
+    if (!terms.has(key)) terms.set(key,term)
+  }
+  return [...terms.values()]
+}
+
+// An optional public staff directory can narrow discovery without an extra search.
+function directory(value) {
+  if (typeof value!=='string' || value.length>180 ||
+      !/^(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[a-z0-9_-]+)*$/i.test(value)) return null
+  return /(^|\.)linkedin\.com(\/|$)/i.test(value) ? null : value
+}
+
+export function plan({school,schoolAliases=[],target,companies,directories}) {
   if (!Array.isArray(companies) || companies.length<1 || companies.length>3 ||
       !Array.isArray(schoolAliases)) throw Error('Check companies and aliases')
-  const schools=[...new Set([school,...schoolAliases].map(phrase))]
-  const employers=[...new Set(companies.map(phrase))]
+  const schools=distinct([school,...schoolAliases])
+  const employers=distinct(companies)
   const role=phrase(target)
-  const discovery=[], followUp=[]
-  for (const employer of employers) {
-    for (const campus of schools) discovery.push([employer,role,campus].join(' '))
-    // Pair a title with its employer to reduce hits for unrelated past jobs.
-    followUp.push(phrase(target+' at '+employer.slice(1,-1))+' '+schools.at(-1)+' -jobs')
-    // A personal homepage may mention the company but omit the title.
-    followUp.push([employer,schools[0],'alumni'].join(' '))
-    followUp.push([employer,schools.at(-1),'bio'].join(' '))
+  const full=schools.reduce((a,b)=>a.length>=b.length?a:b)
+  const deferred=[]
+  const discovery=employers.map(company=>{
+    const general=[company,role,schools[0]].join(' ')
+    const site=directory(directories?.[company.slice(1,-1)])
+    if (!site) return general
+    deferred.push(general)
+    return ['site:'+site,full,role].join(' ')
+  })
+  // A different source type can uncover a first-person bio missed by a name variant.
+  const followUp=employers.map(company=>[
+    company.toLowerCase(),role.toLowerCase(),full,
+    'personal site portfolio -jobs -site:linkedin.com -site:signalhire.com -site:aeroleads.com'
+  ].join(' '))
+  followUp.push(...deferred)
+  for (const alias of schools.slice(1)) {
+    for (const company of employers) followUp.push([company,role,alias].join(' '))
   }
-  return {discovery, followUp}
+  for (const company of employers) {
+    followUp.push([company,role.toLowerCase(),full,'previously I work portfolio -site:linkedin.com'].join(' '))
+  }
+  return {discovery,followUp}
 }
 
 export function otherSchoolQueries({companies,target}) {
-  return [...new Set(companies.map(company=>phrase(company)+' '+phrase(target)+' education'))]
+  return distinct(companies).map(company=>company+' '+phrase(target)+' education')
 }
