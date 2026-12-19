@@ -1,6 +1,8 @@
+import {schoolFor} from './catalog.mjs'
 import {isPathSearch,otherSchoolQueries} from './discovery.mjs'
+import {key,profileUrl,publicSource,uniquePeople} from './identity.mjs'
+export {profileUrl} from './identity.mjs'
 
-const key = s => typeof s === 'string' ? s.normalize('NFKC').toLowerCase().trim().replace(/[\s.,]+/gu,' ') : ''
 function compare(a,b) {
   return b.count-a.count || b.direct-a.direct || b.recent-a.recent
 }
@@ -35,27 +37,6 @@ function previousJobs(jobs,current) {
     .map(e=>e.title)
 }
 
-export function profileUrl(raw) {
-  if (!raw) return null
-  try {
-    const u = new URL(raw)
-    if (u.protocol!=='https:' || u.username || u.password || u.port ||
-        !/^(?:(?:www|[a-z]{2})\.)?linkedin\.com$/.test(u.hostname)) return null
-    const slug=decodeURIComponent(u.pathname).match(/^\/in\/([\p{L}\p{N}_-]+)\/?$/u)?.[1]
-    return slug ? 'https://www.linkedin.com/in/'+encodeURIComponent(slug.toLowerCase()) : null
-  } catch {return null}
-}
-
-// Syntax and provenance only. The host must open sources and verify their claims.
-function publicSource(source) {
-  if (typeof source!=='string') return false
-  try {
-    const u=new URL(source)
-    return u.protocol==='https:' && !u.username && !u.password &&
-      !/(^|\.)linkedin\.com\.?$/i.test(u.hostname)
-  } catch {return false}
-}
-
 // The agent checks that each fact supports the user's topic. Keep one source
 // per topic so repeated mentions cannot inflate a background comparison.
 function connectionsFor(person,topics,web) {
@@ -72,6 +53,12 @@ function connectionsFor(person,topics,web) {
 }
 
 export function search(input) {
+  return review(input).result
+}
+
+// Gap details stay internal. Ranking output never names rejected leads.
+export function review(input) {
+  const gaps=[]
   const path=isPathSearch(input)
   const {school,schoolAliases=[],roles=[],target,companies,people,incomplete=false,
     asOf=new Date().toISOString().slice(0,7)}=input
@@ -81,7 +68,8 @@ export function search(input) {
   if (input.mode!==undefined && input.mode!=='web') throw Error('Unknown mode')
   const web=input.mode==='web'
   const coverage={reviewed:0,unverifiedJob:0,unverifiedSchool:0,eligible:0}
-  const schools=[school,...schoolAliases].map(key).filter(Boolean)
+  const [full,,...aliasesForSchool]=schoolFor(input)
+  const schools=[school,...schoolAliases,full,...aliasesForSchool].map(key).filter(Boolean)
   const topics=new Map()
   if (path) {
     if (input.topics!==undefined && !Array.isArray(input.topics)) throw Error('Expected a topic list')
@@ -102,31 +90,34 @@ export function search(input) {
   }
   const roleKey=t=>aliases.get(key(t))||key(t)
   const destinations=new Set([target,...(input.targetVariants||[])].filter(key).map(roleKey))
+  const acceptsTitle=title=>path||(input.exactTitle?key(title)===key(target):destinations.has(roleKey(title)))
   const employers=new Set(companies.map(key))
   const collapse=path=>path.filter((t,i)=>!i||roleKey(t)!==roleKey(path[i-1]))
   const mine=collapse(roles).slice(-5)
   const exact=[],other=[]
-  const seenIds=new Set(), seenUrls=new Set(), self=profileUrl(input.selfUrl)
-  for(const p of [...people].sort((a,b)=>String(a.id).localeCompare(String(b.id)))) {
+  const seenUrls=new Set()
+  for(const p of uniquePeople(people,input.selfUrl,web)) {
     const url=profileUrl(p.linkedinUrl)
-    if (!key(p.id)||!key(p.name)||p.self||p.conflict||(p.linkedinUrl&&!url)||
-        (url && url===self)||seenIds.has(p.id)||seenUrls.has(url)) continue
+    // Private links can suppress repeats but cannot join complementary web evidence.
+    if(url && seenUrls.has(url)) continue
     const education=(p.education||[]).filter(e=>key(e?.school) && e.attended!==false && (!web || publicSource(e.source)))
     const jobs=(p.experience||[]).filter(e=>e && (!web || publicSource(e.source)))
-    const job=jobs.find(e=>employers.has(key(e.company)) && key(e.title) && (path || destinations.has(roleKey(e.title)))
+    const job=jobs.find(e=>employers.has(key(e.company)) && key(e.title) && acceptsTitle(e.title)
       && e.current!==false && e.endDate===null && (e.startDate==null ? web && e.current===true
         : month(e.startDate) && month(e.startDate)<=asOf))
     if (job && p.hit && ['name','company','title'].some(k=>key(p.hit[k])&&key(p.hit[k])!==key(k==='name'?p.name:job[k]))) continue
     coverage.reviewed++
+    const shared=education.find(e=>schools.includes(key(e.school)))
     if (!job) {
+      if(shared) gaps.push({strategy:'employment',name:p.name})
       coverage.unverifiedJob++
       continue
     }
     if (!education.length) {
+      gaps.push({strategy:'education',name:p.name})
       coverage.unverifiedSchool++
       continue
     }
-    const shared=education.find(e=>schools.includes(key(e.school)))
     if (path && !shared) {
       coverage.otherSchool++
       continue
@@ -139,6 +130,7 @@ export function search(input) {
     if (path) {
       match.connections=connectionsFor(p,topics,web)
       if (!match.count && !match.connections.length) {
+        gaps.push({strategy:'history',name:p.name,company:job.company})
         coverage.noOverlap++
         continue
       }
@@ -147,8 +139,7 @@ export function search(input) {
         if (web && !sources.includes(fact.source)) sources.push(fact.source)
       }
     }
-    seenIds.add(p.id)
-    if (url) seenUrls.add(url)
+    if(url) seenUrls.add(url)
     coverage.eligible++
     if (web && url && publicSource(p.linkedinSource)) {
       match.linkedinUrl=url
@@ -185,5 +176,5 @@ export function search(input) {
     if (!path && !pool.length && !input.schoolOnly && !incomplete && !input.expanded)
       result.otherSchoolQueries=otherSchoolQueries(input)
   }
-  return result
+  return {result,gaps}
 }

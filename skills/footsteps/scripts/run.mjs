@@ -1,3 +1,4 @@
+import {next} from './next.mjs'
 import {search} from './search.mjs'
 import {examples} from './examples.mjs'
 import {plan} from './discovery.mjs'
@@ -12,6 +13,7 @@ async function readInput() {
 }
 
 async function run(command,firstRole) {
+  if (command==='next') return next(await readInput())
   if (command==='plan') return plan(await readInput())
   const request=command ? examples.find(x=>x.slug===command) : await readInput()
   if (command && firstRole) request.roles[0]=firstRole
@@ -21,6 +23,6 @@ async function run(command,firstRole) {
 try {
   console.log(JSON.stringify(await run(process.argv[2],process.argv[3]),null,2))
 } catch {
-  console.error('Invalid input. Use demo, path-demo or design, or pass JSON on stdin for plan or ranking. See references/discovery.md and references/input.md.')
+  console.error('Invalid input. Use demo, path-demo or design, or pass JSON on stdin for plan, next or ranking. See references/discovery.md and references/input.md.')
   process.exitCode=1
 }

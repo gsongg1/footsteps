@@ -1,0 +1,33 @@
+{
+  "schools": [
+    ["University of British Columbia", "ubc.ca", "UBC"],
+    ["University of Toronto", "utoronto.ca", "U of T", "UofT"],
+    ["University of Waterloo", "uwaterloo.ca", "Waterloo"],
+    ["Massachusetts Institute of Technology", "mit.edu", "MIT"],
+    ["Stanford University", "stanford.edu", "Stanford"],
+    ["University of California, Berkeley", "berkeley.edu", "UC Berkeley"],
+    ["University of Oxford", "ox.ac.uk", "Oxford"],
+    ["Harvard Law School", "hls.harvard.edu"],
+    ["Carnegie Mellon University", "cmu.edu", "CMU"],
+    ["Rhode Island School of Design", "risd.edu", "RISD"],
+    ["School of the Art Institute of Chicago", "saic.edu", "SAIC"],
+    ["Georgia Institute of Technology", "gatech.edu", "Georgia Tech"],
+    ["University of Cambridge", "cam.ac.uk", "Cambridge"],
+    ["University of Michigan Law School", "michigan.law.umich.edu", "Michigan Law"]
+  ],
+  "employers": [
+    ["Anthropic", "anthropic.com"],
+    ["OpenAI", "openai.com"],
+    ["Google DeepMind", "deepmind.google", "DeepMind"],
+    ["Microsoft", "microsoft.com"],
+    ["Google", "google.com"],
+    ["Shopify", "shopify.com"],
+    ["Stripe", "stripe.com"],
+    ["Apple", "apple.com"],
+    ["BBC", "bbc.co.uk", "British Broadcasting Corporation"],
+    ["Art Institute of Chicago", "artic.edu"],
+    ["The Washington Post", "washingtonpost.com/people"],
+    ["The New York Times", "nytimes.com/by"],
+    ["Stanford University", "profiles.stanford.edu"]
+  ]
+}

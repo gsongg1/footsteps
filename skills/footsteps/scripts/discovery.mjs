@@ -1,5 +1,5 @@
 // Offline query builder. Only public destination fields go into searches.
-function phrase(value) {
+export function phrase(value) {
   if (typeof value !== 'string') throw Error('Expected text')
   const clean=value.replace(/["“”\s]+/gu,' ').trim()
   if (!clean) throw Error('Expected a search term')
