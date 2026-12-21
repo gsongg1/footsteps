@@ -31,7 +31,22 @@ export function isPathSearch({intent='role',target,targetVariants}) {
   return true
 }
 
-function pathPlan(employers,schools,full,directories,publicFocus) {
+// Never derive public search terms from private roles or topics.
+export function timelineQueries(company,school,{publicFocus,publicSteps}) {
+  if(publicSteps!==undefined && (!Array.isArray(publicSteps)||!publicSteps.length||
+    publicSteps.length>2||publicFocus!=null||publicSteps.some(s=>typeof s!=='string'||
+      s.length>64||/[@:/→\n]/.test(s)))) throw Error('Expected one or two public job terms')
+  const [first,last=first]=publicSteps?distinct(publicSteps):[publicFocus==null?'previously':phrase(publicFocus)]
+  const base=' '+school+' '+company
+  return [
+    first+base+' (CV OR resume) -site:linkedin.com -jobs',
+    last+base+' experience "present" -site:linkedin.com -jobs',
+    first+base+' filetype:pdf "present" -sample -template -site:linkedin.com'
+  ]
+}
+
+function pathPlan(employers,schools,full,input) {
+  const {directories,publicFocus}=input
   const field=publicFocus==null?'':' '+phrase(publicFocus)
   const discovery=[],followUp=[]
   for (const company of employers) {
@@ -39,6 +54,7 @@ function pathPlan(employers,schools,full,directories,publicFocus) {
     const site=directory(directories?.[name])
     const broad=phrase('at '+name)+' '+schools[0]
     discovery.push((site ? 'site:'+site+' '+full : broad)+field)
+    followUp.push(timelineQueries(company,full,input)[0])
     followUp.push(company+' '+full+field+' previously personal site -jobs -site:linkedin.com')
     if (site || field) followUp.push(broad)
     for (const alias of schools.slice(1)) followUp.push(company+' '+alias+' alumni')
@@ -53,7 +69,7 @@ export function plan(input) {
   const schools=distinct([school,...schoolAliases])
   const employers=distinct(companies)
   const full=schools.reduce((a,b)=>a.length>=b.length?a:b)
-  if (isPathSearch(input)) return pathPlan(employers,schools,full,directories,input.publicFocus)
+  if (isPathSearch(input)) return pathPlan(employers,schools,full,input)
   const role=phrase(target)
   const deferred=[]
   const discovery=employers.map(company=>{

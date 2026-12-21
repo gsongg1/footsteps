@@ -4,11 +4,30 @@ import {key,profileUrl,publicSource,uniquePeople} from './identity.mjs'
 export {profileUrl} from './identity.mjs'
 
 function compare(a,b) {
-  return b.count-a.count || b.direct-a.direct || b.recent-a.recent
+  return b.count-a.count || b.direct-a.direct || b.recent-a.recent ||
+    Number(!!b.partial)-Number(!!a.partial)
+}
+
+// A biography may explicitly name a former job without giving a timeline.
+// A handoff in the same month is plausible, but its order is unresolved.
+function partialRole(jobs,current,mine,roleKey,concurrent) {
+  const cutoff=month(current.startDate)
+  for (const e of jobs) {
+    if(e===current || e.current===true || e.endDate===null ||
+       !mine.some(t=>roleKey(t)===roleKey(e.title))) continue
+    const start=month(e.startDate),end=month(e.endDate,true)
+    if((e.startDate!=null&&!start)||(e.endDate!=null&&!end)||
+       (start&&end&&start>end)||(cutoff&&((start&&start>=cutoff)||(end&&end>cutoff)))) continue
+    if(concurrent.has(e))
+      return {title:e.title,reason:'concurrent roles',source:e.source}
+    const boundary=cutoff && current.startDate.length===7 && e.endDate===cutoff
+    if(boundary || (e.previous===true && (!start||!end||!cutoff)))
+      return {title:e.title,reason:boundary?'same month':'missing dates',source:e.source}
+  }
 }
 
 // Five by ten steps keeps exhaustive alignment small, even with repeated roles.
-function align(mine, prior, roleKey) {
+function align(mine, prior, roleKey, uninterrupted) {
   let best
   function visit(i,j,pairs,direct) {
     const score = {count:pairs.length,direct,recent:Number(pairs.at(-1)?.[0]===mine.length-1),pairs}
@@ -16,7 +35,7 @@ function align(mine, prior, roleKey) {
     for (let a=i;a<mine.length;a++) {
       for (let b=j;b<prior.length;b++) {
         if (roleKey(mine[a])!==roleKey(prior[b])) continue
-        visit(a+1,b+1,[...pairs,[a,b]],direct+Number(pairs.length>0 && a===i && b===j))
+        visit(a+1,b+1,[...pairs,[a,b]],direct+Number(uninterrupted && pairs.length>0 && a===i && b===j))
       }
     }
   }
@@ -29,12 +48,24 @@ function month(date,latest=false) {
 }
 function previousJobs(jobs,current) {
   const cutoff=month(current.startDate)
-  if (!cutoff) return []
-  const dated=jobs.map(e=>({title:e.title,start:month(e.startDate),end:month(e.endDate,true)}))
-    .filter(e=>key(e.title)&&e.start&&e.end&&e.start<=e.end&&e.end<cutoff)
+  const concurrent=new Set()
+  if (!cutoff) return {titles:[],uninterrupted:false,concurrent}
+  const dated=jobs.map(e=>({record:e,title:e.title,start:month(e.startDate),end:month(e.endDate,true)}))
+    .filter(e=>e.record.current!==true&&key(e.title)&&e.start&&e.end&&e.start<=e.end&&e.end<cutoff)
     .sort((a,b)=>a.start.localeCompare(b.start))
-  return dated.filter(job=>!dated.some(other=>job!==other && other.start<=job.end && job.start<=other.end))
-    .map(e=>e.title)
+  // A short placement strictly inside an appointment cannot establish a
+  // separate step. Keep the enclosing job, but do not assert adjacency.
+  const placement=job=>/\b(?:intern|internship|co[- ]?op)\b/i.test(job.title)
+  const kept=dated.filter(job=>{
+    const overlap=dated.some(other=>{
+      if(job===other || other.start>job.end || job.start>other.end) return false
+      const contained=job.start<other.start && other.end<job.end
+      return !contained || placement(job) || !placement(other)
+    })
+    if(overlap) concurrent.add(job.record)
+    return !overlap
+  })
+  return {titles:kept.map(e=>e.title),uninterrupted:kept.length===jobs.length-1,concurrent}
 }
 
 // The agent checks that each fact supports the user's topic. Keep one source
@@ -123,18 +154,26 @@ export function review(input) {
       continue
     }
     const schoolRecord=shared||education[0]
-    const prior=collapse(previousJobs(jobs,job)).slice(-10)
+    const {titles,uninterrupted,concurrent}=previousJobs(jobs,job)
+    const prior=collapse(titles).slice(-10)
     const sources=web?[...new Set([job.source,schoolRecord.source,...jobs.filter(e=>prior.includes(e.title)).map(e=>e.source)])]:[]
     const match={url:web?job.source:url,sources,id:p.id,name:p.name,school:schoolRecord.school,title:job.title,company:job.company,
-      prior,...align(mine,prior,roleKey)}
+      prior,...align(mine,prior,roleKey,uninterrupted)}
+    if(path && !match.count && !input.requireDated) {
+      const partial=partialRole(jobs,job,mine,roleKey,concurrent)
+      if(partial) {
+        match.partial=partial
+        if(web&&!sources.includes(partial.source)) sources.push(partial.source)
+      }
+    }
     if (path) {
       match.connections=connectionsFor(p,topics,web)
-      if (!match.count && !match.connections.length) {
+      if (!match.count && (input.requireDated || (!match.partial && !match.connections.length))) {
         gaps.push({strategy:'history',name:p.name,company:job.company})
         coverage.noOverlap++
         continue
       }
-      match.basis=match.count>1?'sequence':match.count?'role':'background'
+      match.basis=match.count>1?'sequence':match.count?'role':match.partial?'partial':'background'
       for (const fact of match.connections) {
         if (web && !sources.includes(fact.source)) sources.push(fact.source)
       }
@@ -152,7 +191,9 @@ export function review(input) {
         ? "Which skill from your "+sharedRoles[0]+" role has helped most at "+job.company+"?"
         : "What project best prepared you for your "+job.title+" role at "+job.company+"?"
     // Use explicit work history for conversation only. No dates or roles inferred.
-    if (path && !sharedRoles.length) {
+    if (match.partial) {
+      match.question="Which skills from your "+match.partial.title+" work do you use at "+job.company+"?"
+    } else if (path && !sharedRoles.length) {
       match.question="What did you learn from "+match.connections[0].topic+" that you still use at "+job.company+"?"
     } else if (web && !sharedRoles.length) {
       const past=p.previousEmployers?.find(e=>key(e?.company) &&

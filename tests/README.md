@@ -22,25 +22,55 @@ The revised portfolio query surfaced the Footsteps result on search two. The eig
 
 We also revisited the four misses from the older check while tuning queries. A BBC correspondent met the role-family criteria for case 15. Case 18 produced a Staff Developer lead, which we kept separate from a verified Software Engineer result. Cases 12 and 13 remained unresolved. The retries included manual follow-ups and different query budgets. They do not change the original 16/20.
 
-## Planned 50-case comparison
+## Assisted 50-case comparison
 
-The [25 destinations](benchmark/cases.json) each have a role request and a path request. Keep these separate from the example above and from the original 20 cases. The offline check simulated the search queues for all 50 requests with no repeated query within a case and at most eight searches planned per case. It made **zero** web requests. No live comparison results are recorded for this set.
+On December 21, 2026 we reviewed the [same 25 destinations](benchmark/cases.json) with two prompts each. Role requires school attendance, current employer and the requested job family. Path requires the same school and employer plus a dated prior job in common. One job suffices. Only one of the eight Footsteps path recommendations shared two dated steps in order. No partial matches or topic-only results counted.
 
-| Measure | Target | Status |
+| Evidence reviewed | ChatGPT recommendations | Footsteps recommendations | ChatGPT path cases | Footsteps path cases |
+| --- | ---: | ---: | ---: | ---: |
+| Original review | 26 | 29 | 1/25 | 2/25 |
+| Same evidence, revised internship rule | 28 | 31 | 2/25 | 3/25 |
+| Added CV search | 28 | 32 | 2/25 | 4/25 |
+| Added PDF and title searches | 28 | 36 | 2/25 | 6/25 |
+| Added directories, trimmed repeated coverage | 28 | 40 | 2/25 | 7/25 |
+
+These are cumulative evidence reviews. The original results came from one shared-context ChatGPT export (54 recommendations across 33 cases) and an assisted Footsteps search. The final replay retained the original three queries per case, plus selected searches from development. It used the quick planner without live feedback and manually screened evidence, including linked pages. We saw both sides and tuned on this sample. Summing recommendations counts someone again if they qualify in another case. Inaccessible sources are unresolved.
+
+**Sensitivity.** With the old rule excluding every overlap, the final evidence gives 38 vs 26 recommendations and 6 vs 1 path cases. Both methods gained two people in case 18 when an internship strictly inside an assistantship stopped invalidating that appointment. With the revised rule but exact prior titles only, path coverage is 5 vs 1. We accepted seniority and specialization variants in both arms, including Graphic Designer II and Postdoctoral Research Fellow. The main path gains came from cases 4, 10, 14 and 30. The comparison uses the public job terms in the synthetic prompts. A private search without approved terms can yield different results.
+
+**Cost.** Single-employer quick plans have 227 slots across the 50 cases. Four role searches already had three supported results after three searches, leaving 223 slots in the final replay, down from 246 before deferring generic experience searches. ChatGPT reported 248 queries. These are different measures. The replay reuses previous work, excludes page opens and omits exploratory retries. Total development effort was higher. The skill and its two main guides fell from 20,002 to 12,557 UTF-8 bytes. That measures instruction size only. Agent tokens, page reading, elapsed time and per-search cost were not recorded.
+
+| Measure | Target | Assisted result |
 | --- | --- | --- |
-| Relative gain in verified people across paired cases | ≥30% | Pending |
-| Cases with at least one verified person | ≥85% | Pending |
-| Returned people with a wrong school or employer | <2% | Pending |
-| Returned people with a documented earlier role in common | ≥60% | Pending |
-| Median time to first verified match on successful cases | <30 s | Pending |
-| Extra API keys for Footsteps | 0 | None required |
+| Relative gain in verified recommendations | ≥30% | +43% on this sample (40 vs 28). Independent test pending |
+| Cases with a verified person | ≥85% | 44% vs 34%. Both covered 15/25 role cases |
+| Wrong school or employer | <2% | Unknown. Manual screening prevents a comparable error estimate |
+| Footsteps recommendations with dated overlap | ≥60% | 11/40 (27.5%) |
+| Median time to first match | <30 s | Unmeasured |
+| Extra API keys | 0 | None required |
 
-Run from the repository root with Node.js 20+.
+Run `node tests/benchmark/run.mjs replay` to recalculate the aggregate counts and check quick-plan budgets offline. Each [review row](benchmark/review.json) lists case ID, original ChatGPT and Footsteps counts, revised ChatGPT and Footsteps counts, Footsteps results with dated overlap, and replay slots. This checks arithmetic and plan lengths only. It cannot verify sources or reproduce live results. Use `offline` for default plans and `prompts` for the requests.
+
+### Run the ChatGPT side with one upload
+
+For an exploratory run, generate one text file and upload it to a new ChatGPT chat with web search enabled.
 
 ```sh
-node tests/benchmark/run.mjs offline
-node tests/benchmark/run.mjs prompts
+mkdir -p benchmark-local
+node tests/benchmark/run.mjs pack > benchmark-local/footsteps-chatgpt.txt
 ```
+
+> Run the attached benchmark in order with web search. Continue through the batches as far as possible and return one cumulative chatgpt-results.json file. Flag anything you couldn't complete.
+
+The file has ten batches of five. It separates role searches from path searches for the same destination. If ChatGPT pauses, send “Continue” in that chat. If you need a fresh chat, save the latest cumulative export inside `benchmark-local` and generate a file containing only unfinished cases.
+
+```sh
+node tests/benchmark/run.mjs resume < benchmark-local/chatgpt-results.json > benchmark-local/remaining.txt
+```
+
+The resume command checks IDs, fields and citation URL format offline. It preserves completed searches with zero results. It never verifies claims or scores the model's own answers. Keep exports in the ignored folder and review evidence before scoring. For multiple chats, combine the latest result for each ID before resuming. Report this as a **shared-context ChatGPT run**. Earlier answers may influence later ones, and individual timings are unavailable. Keep it separate from the fresh-chat comparison below.
+
+### Compare fresh chats
 
 For a live comparison, use fresh chats with search enabled. Run each generated prompt directly in ChatGPT and with Footsteps enabled, adding only “Use Footsteps” to the second arm. Alternate which runs first. Record host, model, date, settings, elapsed time, queries and page opens where observable. Use the same model and tools where possible. Disclose any differences. Report searches with unknown budgets separately from matched runs. No paid services, logins to data sources or prior-chat evidence.
 

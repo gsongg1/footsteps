@@ -37,7 +37,7 @@ Start a new chat and try either request. You can name up to three companies.
 
 **Path search · I’m open to different roles**
 
-> Use Footsteps. I studied statistics at Waterloo and moved from analytics to product management. Which Waterloo alumni at Anthropic, OpenAI, or Google DeepMind have a background like mine? What should I ask them?
+> Use Footsteps. I studied statistics at Waterloo and moved from analytics to product management. Which Waterloo alumni at Anthropic, OpenAI, or Google DeepMind have a background like mine? Search for former analysts. What should I ask them?
 
 ## How it works
 
@@ -45,9 +45,11 @@ Start a new chat and try either request. You can name up to three companies.
 
 A good prompt can find people too. Footsteps keeps track of what your agent has already checked, chooses the next search based on missing evidence and compares career paths with the same rules each time. Correct your work history in the same chat and it can rerank the people you found without searching again.
 
-1. **Find people.** Your agent starts with one search per company. The [planner](skills/footsteps/scripts/next.mjs) can then try personal sites, [university and employer directories](skills/footsteps/data/sources.json), research papers or interviews. It also tries alternate job titles to find leads.
-2. **Fill in the gaps.** Found an engineer with no school listed? Footsteps suggests a search for their university record. Found the same person twice? It can combine the evidence using a confirmed profile link. Your agent checks the sources and cites the school and current job. Say “UBC only” or “exact title” to keep those requirements strict.
-3. **Compare career paths.** The [ranking script](skills/footsteps/scripts/search.mjs) checks the order of past jobs. If you went from QA to backend, someone who made the same move ranks ahead of someone who held those jobs in reverse. Jobs with missing or overlapping dates stay out of the sequence.
+1. **Search from either end.** Ask for a specific job or ask who used to do work like yours. Say “search for former analysts” to use that term in a web search. Your private job history stays out of the queries.
+2. **Check the timeline.** Your agent follows links to personal sites and CVs, then checks the school and current job against primary sources. An internship during a research appointment can leave the longer job eligible. It never creates an extra step in that sequence.
+3. **Rank by evidence.** A shared sequence ranks ahead of one shared role. A bio naming a former job without dates gets a partial label. Ask for “dated matches only” to leave those out.
+
+The quick search allows up to four queries for a job or five to six for a path at one employer. Your agent can stop early and reuse sources in the same chat.
 
 **Try changing one detail.** In the fictional role demo, Rowan ranks first because you both moved from data analysis into AI product management. Change your first job to sales operations and Jules moves to the top. No new web search needed.
 
@@ -60,19 +62,16 @@ A good prompt can find people too. Footsteps keeps track of what your agent has 
 
 ## Benchmarks
 
-**One comparison with ChatGPT.** We asked for a UBC alum at Anthropic who had made the move from QA to backend engineering.
+We tried 25 school and employer combinations twice, once for a specific role and once for a shared career path.
 
-| What the sources supported | Footsteps | Direct ChatGPT prompt |
-| --- | --- | --- |
-| UBC and Anthropic | Yes | Yes |
-| Current role | Software engineer | Member of Technical Staff, Platform Intelligence |
-| Prior QA → backend move | Unverified | Unverified |
+| Searches with at least one verified match | Footsteps | Direct ChatGPT |
+| --- | ---: | ---: |
+| Current role | 15/25 | 15/25 |
+| At least one dated prior job in common | 7/25 | 2/25 |
 
-Both found someone relevant. Footsteps found an explicit software engineering match. Neither search established the same career transition. This single example can't tell us which method finds more people overall.
+**Where the extra matches came from.** In the Stanford-to-Anthropic search, a dated CV established a previous software engineering job. A short bio alone can leave that move unverified. One earlier job counts here. A complete shared sequence is a higher bar.
 
-**Earlier live check.** An earlier version found a school and current-role match in 16 of 20 assisted searches. That check measured the destination only. It didn't compare against ChatGPT.
-
-**Pending.** The new 50-case comparison has passed offline query checks only. Live results for discovery, career overlap, accuracy and speed are pending. [See the test prompts, targets and limitations](tests/README.md).
+These are exploratory results. We tuned Footsteps on these cases and replayed selected searches with manual source checks. ChatGPT used one shared conversation. Neither partial matches nor shared interests counted. Most path searches still came up empty. [See the case counts, search budgets and limitations](tests/README.md#assisted-50-case-comparison).
 
 ## Why look beyond job titles?
 

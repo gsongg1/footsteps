@@ -1,67 +1,41 @@
-# Search request
+# Ranking input
 
-One JSON object on stdin. A complete fictional example follows.
+Send one JSON object on quoted stdin to `node scripts/run.mjs`. This web example is fictional.
 
 ```json
 {
-  "school":"UBC", "schoolAliases":["The University of British Columbia"],
-  "roles":["Data Analyst","AI PM"], "target":"PM",
-  "companies":["Cedar AI"], "equivalents":[["PM","Product Manager"]],
-  "asOf":"2026-12", "incomplete":false,
-  "people":[{"id":"p01","name":"Rowan Lee",
-    "education":[{"school":"UBC"}],
+  "intent":"path","mode":"web","school":"UBC","companies":["Cedar AI"],
+  "roles":["Analyst","Engineer"],"schoolOnly":true,
+  "people":[{"id":"p1","name":"Rowan Lee",
+    "education":[{"school":"University of British Columbia","source":"https://example.org/bio"}],
     "experience":[
-      {"title":"Product Manager","company":"Cedar AI","startDate":"2025-06","endDate":null},
-      {"title":"AI PM","company":"Elm","startDate":"2022","endDate":"2024"},
-      {"title":"Data Analyst","company":"Ash","startDate":"2020","endDate":"2021"}
+      {"title":"Lead","company":"Cedar AI","startDate":"2025-06","endDate":null,"source":"https://example.org/bio"},
+      {"title":"Engineer","startDate":"2022","endDate":"2024","source":"https://example.org/cv"},
+      {"title":"Analyst","startDate":"2019","endDate":"2021","source":"https://example.org/cv"}
     ]}]
 }
 ```
 
-- Use the user's confirmed roles oldest first. Group only user-approved equivalent titles. School aliases and equivalents are optional. Preserve original job titles. Companies require exact names. The default asOf is the current UTC month.
-- Assign stable, distinct opaque IDs. Optional selfUrl and linkedinUrl allow deduplication. Flag self or conflict true on a person to exclude a disputed identity. An optional hit contains the search preview name, company and title for checking against the detailed record.
-- For experience use YYYY or YYYY-MM. Only use explicit null for an ongoing role supported by evidence. Omit endDate if unknown. Never fill missing dates. Unknown education is an empty array. Omit teaching, employment and guest appearances or flag them with `attended: false`. Preserve internship titles in full. Set incomplete true for failed retrieval, missing coverage or interrupted searches. A successful limited sample is not exhaustive.
-- Compare up to five recent user steps against ten dated earlier roles, excluding ambiguous overlaps. Sort by most shared roles in order, then most consecutive shared transitions, then inclusion of the last user step, then ID. All pair indices are zero-based. Do not present the count as a probability.
+## Goals
 
-## Public web evidence
+- **Role** is the default. Supply `target` and prior `roles` oldest first. For a role family list seniority and specialization in `targetVariants`. For an exact request set `exactTitle:true`. Never turn discovery aliases into matches. Set `schoolOnly:true` for a strict school.
+- **Path** omits target and variants. Provide roles, specific `topics`, or both. School is always strict. Use `requireDated:true` for requests requiring dated shared work. Set `roles:[]` if comparing only topics.
+- Use exact company names, 1–3 employers. Confirm ambiguous abbreviations. Optional `schoolAliases` and disjoint user-approved `equivalents` such as `[["PM","Product Manager"]]` support matching. Preserve titles. Keep internships distinct.
+- For local supplied histories omit mode. For web, every education, job and connection needs an opened HTTPS `source` outside LinkedIn. Scripts check URL syntax only. Verify each claim yourself. Omit unknowns. Use empty arrays for missing history or school. Exclude teaching and guest appearances or use `attended:false`.
 
-For web results set mode to "web". Add a source property containing an opened HTTPS URL on **each** education and experience entry. Use only URLs that support the corresponding fact. Use public sources outside LinkedIn. Optionally set a person's linkedinUrl and linkedinSource when an opened personal or employer page at linkedinSource publishes that exact profile link. The link is for navigation only. Never use it as evidence. If the current job has no known start, use current true and endDate null only when present employment is explicitly supported. The matcher can confirm eligibility but will omit ordered comparisons without a start date. Use returned sources to cite evidence. The script checks URL format only. Verify the contents yourself. Set schoolOnly true for an explicit school restriction. For supplied records without web research, omit mode.
+## Dates and evidence
 
-For a broad role family, list relevant seniority variants under targetVariants, for example ["Staff Research Scientist"] for a research scientist search. Explain the scope in chat. For an exact-title request set `exactTitle: true` and omit variants. This flag ignores equivalents and variants when testing the destination title. The role and employer terms bundled for discovery never grant eligibility. Confirm the school before using a known short name like UBC. Keep internships and co-ops distinct from full-time jobs unless the user explicitly groups them. Describe partial overlaps in prose without adding them to the computed count.
+Use YYYY or YYYY-MM, never invent precision. Optional `asOf` defaults to the current UTC month. Only a confirmed ongoing job has `endDate:null`. If its start is unknown in web mode, also set `current:true`. The person can qualify for the destination but no ordered comparison is possible.
 
-Use a single record per person where possible. To join partial records, reuse the same ID or supply the same `identityUrl` on both records. Use only an opened HTTPS page dedicated to that individual. Never use a shared staff directory, a fragment on a group page, or a search result as an identity. A published LinkedIn URL can also connect records when each has a public `linkedinSource`. Check independent details before linking records. Names alone never trigger a merge. Resolve inconsistent names, roles, dates or previews before ranking, or mark the disputed person with `conflict: true`. Use the same identity when marking `self` across sources.
+Keep the user's five most recent steps and compare up to ten earlier dated jobs, collapsing consecutive equivalent titles. Include intervening jobs. A fully enclosed internship or co-op leaves the enclosing job eligible, never a second step. Other concurrent jobs and uncertain boundaries stay out of ordered comparisons. Do not infer adjacency across omitted jobs. Ranking uses shared roles in order, consecutive steps, then inclusion of the user's last step. Pair indices are zero-based. Counts are not probabilities.
 
-The coverage object counts reviewed records after exclusions. unverifiedJob counts records without a supported current destination. unverifiedSchool counts the remaining records without documented education. eligible includes people at other schools before filtering and the three-person limit. For an interrupted search set incomplete even if there are some results. Set expanded after one broader search to stop further queries.
+- `sequence` requires two or more aligned jobs. `role` means one. Only claim adjacency where supported by `direct` and the source.
+- `partial` means a shared title with unresolved order. Use `previous:true` only for a source explicitly naming a past job with missing dates. Omit unknown end dates. The matcher also flags same-month handoffs and conflicting schedules. Cite the reason. These contribute zero dated steps.
+- `background` requires a preselected topic and a supported fact, e.g. `"connections":[{"topic":"Biology","detail":"Built a tissue imaging pipeline","source":"https://example.org/project"}]`. Skip broad labels, personal attributes, synonyms and the school or employer itself.
+- Role results may use `previousEmployers:[{"company":"Ash","source":"https://example.org/bio"}]` to tailor questions without influencing rank.
 
-When a bio explicitly names past employers but lacks dates or titles, optionally include `previousEmployers` on that person. Each item needs `company` and `source` from an opened public bio. List the most relevant employer first. Returned `context` can support a question when there are no shared dated roles. It never changes ranking or establishes the order of jobs.
+## Identity and coverage
 
-## Choose one intent per request
+Prefer one record per person. Use distinct opaque IDs. Merge only confirmed identities by reusing an ID or `identityUrl` for an opened individual page. Never use a team directory, shared URL or name alone. Set `self:true` or `conflict:true` to exclude records. Optional `selfUrl` and `linkedinUrl` support deduplication. A public LinkedIn link requires an opened personal or employer page in `linkedinSource` publishing the exact URL. Use it for navigation only. An optional `hit` with preview name, company and title must agree with the record.
 
-`intent` selects the search. `mode: "web"` separately requires public evidence. Existing requests with a target and no intent use role matching. Pass the whole pool together so the matcher can compare people across employers.
-
-- **Role** requires `target`. Keep its current title constraint and order eligible people by shared earlier work. Other schools are a fallback only after a completed miss and only when the school is not strict.
-- **Path** requires `intent: "path"`. Omit `target` and `targetVariants`. Keep the user's school and one to three employers. Include `roles` in order, `topics` or both. Use an empty role list if only topics are known. Never silently switch intents.
-
-### Path example with fictional evidence
-
-```json
-{
-  "intent":"path", "mode":"web", "school":"Harbour University",
-  "roles":["Data Engineer","Product Manager"], "topics":["Biology","Data pipelines"],
-  "companies":["Cedar AI"],
-  "people":[{
-    "id":"p01", "name":"Reese Ray",
-    "education":[{"school":"Harbour University","source":"https://example.org/alumni"}],
-    "experience":[{"title":"Research Scientist","company":"Cedar AI","current":true,
-      "endDate":null,"source":"https://example.org/team"}],
-    "connections":[{"topic":"Biology","detail":"Built a tool to inspect DNA sequencing errors",
-      "source":"https://example.org/project"}]
-  }]
-}
-```
-
-Choose distinct, specific topics from the user's confirmed education and work before reviewing candidates. Use a short field or activity such as “product management” or “building data pipelines”. Avoid broad labels such as “tech”, the company, the school, personal attributes or a generic interest in AI. Do not split one similarity into synonyms.
-
-Each connection must use one of those topics, a concrete supporting fact in `detail`, and, in web mode, its opened public `source`. Verify that the fact actually supports the topic. The matcher checks the topic label and URL syntax. It cannot check the page's contents. Keep unsupported, contradictory or merely inferred connections out. For supplied histories, omit `mode` and use only facts the user supplied.
-
-A person needs a known current job at a selected company, attendance at the selected school, and either a shared earlier role in the dated comparison or a supported connection. Dated alignment takes priority, followed by the number of distinct supported topics, then ID. Report `basis` accurately. `sequence` means at least two aligned roles, `role` means one and `background` means topics alone. Missing or overlapping dates never establish a sequence. The example qualifies through biology alone. In web mode `coverage.otherSchool` and `coverage.noOverlap` count exclusions before `eligible`.
+`coverage` counts reviewed records after exclusions. Eligible counts precede the three-person cap and role fallback. Report unresolved jobs, schools and missing overlap separately. Use `incomplete:true` for interruptions or unchecked employers, and `expanded:true` after one allowed broader search.

@@ -28,6 +28,12 @@
     ["Art Institute of Chicago", "artic.edu"],
     ["The Washington Post", "washingtonpost.com/people"],
     ["The New York Times", "nytimes.com/by"],
-    ["Stanford University", "profiles.stanford.edu"]
+    ["Stanford University", "profiles.stanford.edu"],
+    ["Yale University", "yale.edu"],
+    ["University of Glasgow", "gla.ac.uk"],
+    ["NVIDIA", "research.nvidia.com"],
+    ["Gibson Dunn", "gibsondunn.com/lawyer"],
+    ["Morgan Stanley", "morganstanley.com/im"],
+    ["Kirkland & Ellis", "kirkland.com/lawyers"]
   ]
 }
