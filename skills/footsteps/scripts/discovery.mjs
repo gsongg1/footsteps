@@ -1,6 +1,7 @@
 // Offline query builder. Only public destination fields go into searches.
 export function phrase(value) {
-  if (typeof value !== 'string') throw Error('Expected text')
+  if (typeof value !== 'string' || value.length>256 ||
+      /[@\\:\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value)) throw Error('Expected a short public term')
   const clean=value.replace(/["“”\s]+/gu,' ').trim()
   if (!clean) throw Error('Expected a search term')
   return '"'+clean+'"'
@@ -33,6 +34,8 @@ export function isPathSearch({intent='role',target,targetVariants}) {
 
 // Never derive public search terms from private roles or topics.
 export function timelineQueries(company,school,{publicFocus,publicSteps}) {
+  if(publicFocus!=null && (typeof publicFocus!=='string' || publicFocus.length>64 ||
+    /[\/→]/u.test(publicFocus))) throw Error('Expected a public field')
   if(publicSteps!==undefined && (!Array.isArray(publicSteps)||!publicSteps.length||
     publicSteps.length>2||publicFocus!=null||publicSteps.some(s=>typeof s!=='string'||
       s.length>64||/[@:/→\n]/.test(s)))) throw Error('Expected one or two public job terms')
@@ -65,7 +68,7 @@ function pathPlan(employers,schools,full,input) {
 export function plan(input) {
   const {school,schoolAliases=[],target,companies,directories}=input
   if (!Array.isArray(companies) || companies.length<1 || companies.length>3 ||
-      !Array.isArray(schoolAliases)) throw Error('Check companies and aliases')
+      !Array.isArray(schoolAliases) || schoolAliases.length>12) throw Error('Check companies and aliases')
   const schools=distinct([school,...schoolAliases])
   const employers=distinct(companies)
   const full=schools.reduce((a,b)=>a.length>=b.length?a:b)

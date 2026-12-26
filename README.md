@@ -1,11 +1,25 @@
 # Footsteps
 
-Find up to three alumni at companies you’re curious about. Footsteps compares the jobs you’ve held, shows where your paths overlap, and suggests a question to ask each person.
+**Who at your dream company started where you are today?**
+
+Imagine you went from data engineering into product. So did Kai, who now leads partnerships. Searching for current PMs would miss someone who made your exact move.
+
+Footsteps finds up to three alumni at companies you care about, compares the jobs you’ve held and suggests a question for each person. It works with Codex, Claude Code and other agents with web search.
+
+[Try the prompt without installing](skills/footsteps/references/prompt.txt) · [Install](#install) · [Security and privacy](SECURITY.md)
+
+![Fictional demo. Kai shares two past roles. In a separate PM search, changing your first job from data analysis to sales operations moves Jules ahead of Rowan.](docs/footsteps.gif)
+
+[Still image](docs/preview.png) · [Download the offline demo](https://github.com/gsongg1/footsteps/raw/refs/heads/main/docs/Footsteps.html) · [See the two searches](#who-should-i-talk-to-first)
+
+Open the downloaded HTML in your browser to change the fictional starting job and preview a shareable card. You can also [inspect the demo code](docs/demo.js).
 
 ## Install
 
+Review the [skill folder](skills/footsteps/) first. Start in a trusted project. The command below uses the skills CLI and defaults to project scope.
+
 ```sh
-npx skills add gsongg1/footsteps -g
+npx skills add gsongg1/footsteps --skill footsteps
 ```
 
 Choose your agent when prompted. Use [Node.js](https://nodejs.org/) 20+ and enable web search for live results.
@@ -15,17 +29,17 @@ Choose your agent when prompted. Use [Node.js](https://nodejs.org/) 20+ and enab
 
 | Agent | Command |
 | --- | --- |
-| Codex | `npx skills add gsongg1/footsteps -g -a codex` |
-| Claude Code | `npx skills add gsongg1/footsteps -g -a claude-code` |
-| Cursor | `npx skills add gsongg1/footsteps -g -a cursor` |
-| GitHub Copilot | `npx skills add gsongg1/footsteps -g -a github-copilot` |
-| Gemini CLI | `npx skills add gsongg1/footsteps -g -a gemini-cli` |
-| OpenCode | `npx skills add gsongg1/footsteps -g -a opencode` |
-| Windsurf | `npx skills add gsongg1/footsteps -g -a windsurf` |
+| Codex | `npx skills add gsongg1/footsteps --skill footsteps -a codex` |
+| Claude Code | `npx skills add gsongg1/footsteps --skill footsteps -a claude-code` |
+| Cursor | `npx skills add gsongg1/footsteps --skill footsteps -a cursor` |
+| GitHub Copilot | `npx skills add gsongg1/footsteps --skill footsteps -a github-copilot` |
+| Gemini CLI | `npx skills add gsongg1/footsteps --skill footsteps -a gemini-cli` |
+| OpenCode | `npx skills add gsongg1/footsteps --skill footsteps -a opencode` |
+| Windsurf | `npx skills add gsongg1/footsteps --skill footsteps -a windsurf` |
 
 </details>
 
-For a one-off search, paste [this prompt](skills/footsteps/references/prompt.txt) into a chat with web search.
+For one search, paste [the standalone prompt](skills/footsteps/references/prompt.txt) into a chat with web search and add your goal. For an offline preview with Node.js, run `node skills/footsteps/scripts/run.mjs path-demo` from this repository.
 
 ## Who should I talk to first?
 
@@ -73,13 +87,11 @@ We tried 25 school and employer combinations twice, once for a specific role and
 
 These are exploratory results. We tuned Footsteps on these cases and replayed selected searches with manual source checks. ChatGPT used one shared conversation. Neither partial matches nor shared interests counted. Most path searches still came up empty. [See the case counts, search budgets and limitations](tests/README.md#assisted-50-case-comparison).
 
-## Why look beyond job titles?
+## Share a question
 
-A search for current product managers would miss Kai, the first recommendation in the fictional path demo.
+Ask for a shareable card to preview the shared job types and one question. Check that the combination won’t identify anyone before you share it. Here’s a fictional example.
 
-> **Kai Lane · Partnerships Lead at Cedar AI**
->
-> You both went from data engineering into product management. Kai then moved into partnerships.
+> **Data engineering → Product management**
 >
 > “What’s one decision you made differently as a PM because you’d worked as a data engineer?”
 

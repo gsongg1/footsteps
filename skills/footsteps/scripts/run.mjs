@@ -4,12 +4,24 @@ import {examples} from './examples.mjs'
 import {plan} from './discovery.mjs'
 
 async function readInput() {
-  let data=''
+  let data='',bytes=0
   for await (const part of process.stdin.setEncoding('utf8')) {
+    bytes+=Buffer.byteLength(part)
+    if (bytes>256000) throw Error()
     data+=part
-    if (data.length>256000) throw Error()
   }
-  return JSON.parse(data)
+  const input=JSON.parse(data)
+  // Bound work on untrusted JSON before sorting, merging or enumerating queries.
+  function check(value,depth) {
+    if (depth>10) throw Error()
+    if (typeof value==='string' && (value.length>2048 || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value))) throw Error()
+    if (value && typeof value==='object') {
+      if (Array.isArray(value) && value.length>128) throw Error()
+      for (const item of Object.values(value)) check(item,depth+1)
+    }
+  }
+  check(input,0)
+  return input
 }
 
 async function run(command,firstRole) {

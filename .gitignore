@@ -1,2 +1,4 @@
 /benchmark-local/
 /chatgpt-results*.json
+/.taste-skill/
+.DS_Store

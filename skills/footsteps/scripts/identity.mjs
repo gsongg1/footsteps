@@ -1,6 +1,6 @@
 export const key = s => typeof s === 'string' ? s.normalize('NFKC').toLowerCase().trim().replace(/[\s.,]+/gu,' ') : ''
 export function profileUrl(raw) {
-  if (!raw) return null
+  if (typeof raw!=='string' || raw.length>2048 || /[\s\\\p{Cc}\p{Cf}]/u.test(raw)) return null
   try {
     const u = new URL(raw)
     if (u.protocol!=='https:' || u.username || u.password || u.port ||
@@ -12,11 +12,16 @@ export function profileUrl(raw) {
 
 // Syntax and provenance only. The host must open sources and verify their claims.
 export function publicSource(source) {
-  if (typeof source!=='string') return false
+  if (typeof source!=='string' || source.length>2048 || !/^https:\/\//i.test(source) ||
+      /[\s\\\p{Cc}\p{Cf}]/u.test(source)) return false
   try {
     const u=new URL(source)
-    return u.protocol==='https:' && !u.username && !u.password &&
-      !/(^|\.)linkedin\.com\.?$/i.test(u.hostname)
+    // Require a DNS-style name. This does not resolve hosts or check redirects.
+    const host=u.hostname.replace(/\.$/,'')
+    return u.protocol==='https:' && !u.username && !u.password && !u.port &&
+      host.length<=253 && /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z][a-z0-9-]+$/i.test(host) &&
+      host.split('.').every(label=>label.length<=63 && !label.startsWith('-') && !label.endsWith('-')) &&
+      !/(^|\.)(?:localhost|local|internal|home\.arpa|onion|linkedin\.com)$/i.test(host)
   } catch {return false}
 }
 

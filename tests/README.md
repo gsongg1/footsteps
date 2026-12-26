@@ -6,6 +6,8 @@ Run the offline checks from the repository root with Node.js 20 or newer.
 node --test tests/*.mjs
 ```
 
+After editing the static demo in `docs/`, run `node tests/build-demo.cjs` from the repository root to regenerate the standalone file and its content security policy. Keep the prompt in the page in sync with the standalone chat prompt.
+
 The tests use fictional histories. They check planning, filtering, evidence requirements, ranking and fallback behavior. The agent must still open the sources and judge whether each claim is supported.
 
 ## December 18, 2026 · One direct ChatGPT comparison

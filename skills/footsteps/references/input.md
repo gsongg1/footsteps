@@ -1,6 +1,6 @@
 # Ranking input
 
-Send one JSON object on quoted stdin to `node scripts/run.mjs`. This web example is fictional.
+Send one JSON object on quoted stdin to `node scripts/run.mjs`. Use compact facts with single-line fields. Keep each request within 256,000 UTF-8 bytes, 10 nesting levels, 128 entries per array and 2,048 characters per string. Limit school aliases to 12. This web example is fictional.
 
 ```json
 {
