@@ -8,7 +8,7 @@ a:hover,button.link:hover{color:var(--ink)}
 .brand{font-size:26px;color:var(--ink);text-decoration:none;gap:12px;font-weight:730;letter-spacing:-.04em}
 .brand svg{color:var(--green)}
 h1,h2,h3,p,blockquote{margin:0}
-h1.ts-title{font-size:clamp(60px,6.8vw,96px);line-height:.99;letter-spacing:-.055em;max-width:10.5ch}
+h1.ts-title{text-wrap:balance;font-size:clamp(60px,6.8vw,96px);line-height:.99;letter-spacing:-.055em;max-width:10.5ch}
 h2{font-size:clamp(32px,3.5vw,48px);line-height:1.06;letter-spacing:-.04em;font-weight:560;max-width:15ch}
 p+p,p+h3,blockquote,details,aside{margin-top:1.1em}
 section{display:grid;grid-template-columns: .9fr 1.1fr;gap:8%;padding:60px 5%;align-items:start}

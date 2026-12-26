@@ -6,9 +6,9 @@ Imagine you went from data engineering into product. So did Kai, who now leads p
 
 Footsteps finds up to three alumni at companies you care about, compares the jobs you’ve held and suggests a question for each person. It works with Codex, Claude Code and other agents with web search.
 
-[Try the prompt without installing](skills/footsteps/references/prompt.txt) · [Install](#install) · [Security and privacy](SECURITY.md)
+[Try the interactive demo](https://gsongg1.github.io/footsteps/) · [Copy the chat prompt](skills/footsteps/references/prompt.txt) · [Install](#install) · [Security and privacy](SECURITY.md)
 
-![Fictional demo. Kai shares two past roles. In a separate PM search, changing your first job from data analysis to sales operations moves Jules ahead of Rowan.](docs/footsteps.gif)
+[![Fictional demo. Kai shares two past roles. In a separate PM search, changing your first job from data analysis to sales operations moves Jules ahead of Rowan.](docs/footsteps.gif)](https://gsongg1.github.io/footsteps/)
 
 [Still image](docs/preview.png) · [Download the offline demo](https://github.com/gsongg1/footsteps/raw/refs/heads/main/docs/Footsteps.html) · [See the two searches](#who-should-i-talk-to-first)
 
