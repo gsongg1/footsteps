@@ -6,7 +6,7 @@ import {search} from '../skills/footsteps/scripts/search.mjs'
 
 const goal={school:'UBC',schoolAliases:['University of British Columbia'],target:'Software Engineer',companies:['Anthropic']}
 const run=(input,...args)=>JSON.parse(execFileSync(process.execPath,['skills/footsteps/scripts/run.mjs',...args],{input:JSON.stringify(input)}))
-const query={...goal,mode:'web',roles:['QA Engineer','Backend Engineer'],asOf:'2026-01',companies:['Fictional Labs']}
+const query={sourceHosts:['example.org'],...goal,mode:'web',roles:['QA Engineer','Backend Engineer'],asOf:'2026-01',companies:['Fictional Labs']}
 const team='https://example.org/team'
 const bio='https://example.org/education'
 const history='https://example.org/work'

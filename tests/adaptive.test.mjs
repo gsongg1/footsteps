@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {search} from '../skills/footsteps/scripts/search.mjs'
 
-const goal={school:'UBC',companies:['Anthropic'],target:'Software Engineer',roles:['Private Role'],schoolOnly:true}
+const goal={sourceHosts:['example.org'],school:'UBC',companies:['Anthropic'],target:'Software Engineer',roles:['Private Role'],schoolOnly:true}
 const cli=(input,cmd='next')=>JSON.parse(execFileSync(process.execPath,['skills/footsteps/scripts/run.mjs',cmd],{input:JSON.stringify(input)}))
 function exhaust(input) {
   const tried=[],steps=[]
@@ -36,7 +36,8 @@ test('the next step follows the actual evidence gap and stops when the goal is s
   const step=(person,extra={})=>cli({...goal,tried:[initial],people:[person],want:1,...extra})
   const school=step({...p,education:[]})
   assert.equal(school.strategy,'education')
-  assert.match(school.query,/Avery Park.*University of British Columbia/)
+  assert.match(school.query,/University of British Columbia.*Anthropic.*education/)
+  assert.doesNotMatch(school.query,/Avery Park/)
   assert.equal(step({...p,experience:[]}).strategy,'employment')
   assert.equal(step(p).strategy,'history')
   assert.equal(step(p,{tried:[initial,step(p).query]}).stop,'enough')

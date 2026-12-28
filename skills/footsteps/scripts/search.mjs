@@ -1,3 +1,4 @@
+import {sourceHosts,webRecords} from './sources.mjs'
 import {schoolFor} from './catalog.mjs'
 import {isPathSearch,otherSchoolQueries} from './discovery.mjs'
 import {key,profileUrl,publicSource,uniquePeople} from './identity.mjs'
@@ -127,7 +128,8 @@ export function review(input) {
   const mine=collapse(roles).slice(-5)
   const exact=[],other=[]
   const seenUrls=new Set()
-  for(const p of uniquePeople(people,input.selfUrl,web)) {
+  const records=web ? webRecords(people,sourceHosts(input)) : people
+  for(const p of uniquePeople(records,input.selfUrl,web)) {
     const url=profileUrl(p.linkedinUrl)
     // Private links can suppress repeats but cannot join complementary web evidence.
     if(url && seenUrls.has(url)) continue
@@ -140,12 +142,12 @@ export function review(input) {
     coverage.reviewed++
     const shared=education.find(e=>schools.includes(key(e.school)))
     if (!job) {
-      if(shared) gaps.push({strategy:'employment',name:p.name})
+      if(shared) gaps.push({strategy:'employment'})
       coverage.unverifiedJob++
       continue
     }
     if (!education.length) {
-      gaps.push({strategy:'education',name:p.name})
+      gaps.push({strategy:'education'})
       coverage.unverifiedSchool++
       continue
     }
@@ -169,7 +171,7 @@ export function review(input) {
     if (path) {
       match.connections=connectionsFor(p,topics,web)
       if (!match.count && (input.requireDated || (!match.partial && !match.connections.length))) {
-        gaps.push({strategy:'history',name:p.name,company:job.company})
+        gaps.push({strategy:'history',company:job.company})
         coverage.noOverlap++
         continue
       }

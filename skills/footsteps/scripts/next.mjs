@@ -5,11 +5,12 @@ import {review} from './search.mjs'
 const historyTerm='(CV OR resume OR portfolio) experience'
 
 function followLead(gap,school,companies) {
-  const {name,strategy,company}=gap
+  const {strategy}=gap
+  const company=companies.find(c=>c===gap.company)
   const employer=company?phrase(company):companies.map(phrase).join(' OR ')
-  const term=strategy==='education'?phrase(school)+' education':
+  const term=strategy==='education'?employer+' education':
     strategy==='employment'?'('+employer+') current bio':employer+' '+historyTerm
-  return {strategy,query:phrase(name)+' '+term+' -site:linkedin.com'}
+  return {strategy,query:phrase(school)+' '+term+' -site:linkedin.com'}
 }
 
 function facultyDirectory(site) {
@@ -106,7 +107,7 @@ export function next(input) {
     const {result,gaps}=review({...input,mode:'web',schoolOnly:true})
     const top=result.matches.slice(0,want)
     const missing=top.filter(m=>!m.count && (m.partial || !m.connections?.length || (input.preferOverlap && input.roles?.length)))
-      .map(m=>({strategy:'history',name:m.name,company:m.company}))
+      .map(m=>({strategy:'history',company:m.company}))
     const enough=top.length>=want && (!(input.preferOverlap || isPathSearch(input)) || !missing.length)
     // Outstanding leads may change between calls. Count attempts from the
     // actual query log, including leads that have since been discarded.

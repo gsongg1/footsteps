@@ -4,7 +4,7 @@
 
 Imagine you went from data engineering into product. So did Kai, who now leads partnerships. Searching for current PMs would miss someone who made your exact move.
 
-Footsteps finds up to three alumni at companies you care about, compares the jobs you’ve held and suggests a question for each person. It works with Codex, Claude Code and other agents with web search.
+Footsteps finds up to three alumni at companies you care about, compares the jobs you’ve held and suggests a question for each person. Compare supplied histories offline. Live discovery requires an isolated search reader with host restrictions.
 
 [Build an alumni search prompt](https://gsongg1.github.io/footsteps/) · [Copy the chat prompt](skills/footsteps/references/prompt.txt) · [Install](#install) · [Security and privacy](SECURITY.md)
 
@@ -28,7 +28,7 @@ Review the [skill folder](skills/footsteps/) first. Start in a trusted project. 
 npx skills add gsongg1/footsteps --skill footsteps
 ```
 
-Choose your agent when prompted. Use [Node.js](https://nodejs.org/) 20+ and enable web search for live results.
+Choose your agent when prompted. Use [Node.js](https://nodejs.org/) 20 or newer. If your agent cannot isolate web results, Footsteps gives you the search queries and can compare facts you supply.
 
 <details>
 <summary>Commands for Codex, Claude Code, Cursor, Copilot, Gemini CLI, OpenCode and Windsurf</summary>
@@ -63,13 +63,13 @@ Start a new chat and try either request. You can name up to three companies.
 
 **Why install Footsteps if you can ask Claude or ChatGPT directly?**
 
-A good prompt can find people too. Footsteps keeps track of what your agent has already checked, chooses the next search based on missing evidence and compares career paths with the same rules each time. Correct your work history in the same chat and it can rerank the people you found without searching again.
+A good prompt can find people too. Footsteps fixes the public search terms before reading results and compares career paths with the same rules each time. Correct your work history in the same chat and it can rerank the people you found without searching again.
 
 1. **Search from either end.** Ask for a specific job or ask who used to do work like yours. Say “search for former analysts” to use that term in a web search. Your private job history stays out of the queries.
-2. **Check the timeline.** Your agent follows links to personal sites and CVs, then checks the school and current job against primary sources. An internship during a research appointment can leave the longer job eligible. It never creates an extra step in that sequence.
+2. **Check the timeline.** Footsteps plans queries before searching and checks evidence from approved school and employer directories. This can miss jobs listed only on personal sites or CVs. An internship during a research appointment can leave the longer job eligible. It never creates an extra step in that sequence.
 3. **Rank by evidence.** A shared sequence ranks ahead of one shared role. A bio naming a former job without dates gets a partial label. Ask for “dated matches only” to leave those out.
 
-The quick search allows up to four queries for a job or five to six for a path at one employer. Your agent can stop early and reuse sources in the same chat.
+The quick search allows up to four queries for a job or five for a path at one employer. Your agent can stop early and reuse sources in the same chat.
 
 **Try changing one detail.** In the fictional role demo, Rowan ranks first because you both moved from data analysis into AI product management. Change your first job to sales operations and Jules moves to the top. No new web search needed.
 
@@ -81,6 +81,8 @@ The quick search allows up to four queries for a job or five to six for a path a
 </details>
 
 ## Benchmarks
+
+These historical results used a broader set of sources, including personal CVs. We have not measured coverage under the current directory restrictions.
 
 We tried 25 school and employer combinations twice, once for a specific role and once for a shared career path.
 
@@ -103,4 +105,4 @@ Ask for a shareable card to preview the shared job types and one question. Check
 
 Ask your agent for a preview with `Use Footsteps to show me the fictional path demo.`
 
-Footsteps needs no separate account or API key. It can show a LinkedIn link published in a public bio. It never signs in to LinkedIn or contacts anyone.
+Footsteps needs no separate account or API key. It can show a LinkedIn link published by an approved employer directory. It never signs in to LinkedIn or contacts anyone.

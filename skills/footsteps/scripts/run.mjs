@@ -1,3 +1,4 @@
+import {publicPlan} from './sources.mjs'
 import {next} from './next.mjs'
 import {search} from './search.mjs'
 import {examples} from './examples.mjs'
@@ -25,6 +26,13 @@ async function readInput() {
 }
 
 async function run(command,firstRole) {
+  if (command==='web') {
+    const {goal,people}=await readInput()
+    if(!goal || typeof goal!=='object' || Array.isArray(goal) || 'people' in goal) throw Error()
+    // Only records cross the reader boundary. No broader searches after ranking.
+    return search({...goal,people,mode:'web',expanded:true})
+  }
+  if (command==='public') return publicPlan(await readInput())
   if (command==='next') return next(await readInput())
   if (command==='plan') return plan(await readInput())
   const request=command ? examples.find(x=>x.slug===command) : await readInput()
@@ -37,6 +45,6 @@ try {
   const result=await run(command,process.argv[3])
   console.log(JSON.stringify(result,null,result.fictional?2:0))
 } catch {
-  console.error('Invalid input. Use demo, path-demo or design, or pass JSON on stdin for plan, next or ranking. See references/discovery.md and references/input.md.')
+  console.error('Invalid input. Use demo, path-demo or design, or pass JSON on stdin for public, web, plan, next or ranking. See references/discovery.md and references/input.md.')
   process.exitCode=1
 }

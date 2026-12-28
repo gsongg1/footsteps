@@ -25,7 +25,7 @@ export function publicSource(source) {
   } catch {return false}
 }
 
-function personalPage(raw) {
+export function personalPage(raw) {
   if(!publicSource(raw)) return null
   const url=new URL(raw)
   url.hash=''

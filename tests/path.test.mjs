@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process'
 import {plan} from '../skills/footsteps/scripts/discovery.mjs'
 import {search} from '../skills/footsteps/scripts/search.mjs'
 
-const goal={intent:'path',mode:'web',school:'UBC',schoolAliases:['University of British Columbia'],
+const goal={sourceHosts:['example.org'],intent:'path',mode:'web',school:'UBC',schoolAliases:['University of British Columbia'],
   companies:['Cedar AI'],roles:['Data Engineer','Product Manager'],topics:['Biology','Product management']}
 const cli=(input,...args)=>JSON.parse(execFileSync(process.execPath,['skills/footsteps/scripts/run.mjs',...args],{input:JSON.stringify(input)}))
 

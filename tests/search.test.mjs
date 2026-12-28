@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {search} from '../skills/footsteps/scripts/search.mjs'
 
-const request={school:'UBC',schoolAliases:['The University of British Columbia'],roles:['Data Analyst','AI PM'],target:'PM',companies:['Cedar'],asOf:'2026-12'}
+const request={sourceHosts:['example.org','studio.example.org','college.example.org'],school:'UBC',schoolAliases:['The University of British Columbia'],roles:['Data Analyst','AI PM'],target:'PM',companies:['Cedar'],asOf:'2026-12'}
 const person=(id,roles=[],extra={})=>({id,name:id,education:[{school:'UBC'}],experience:[
   {company:'Cedar',title:'PM',startDate:'2025-03',endDate:null},
   ...roles.map((title,i)=>({title,startDate:String(2015+i*2),endDate:String(2016+i*2)}))

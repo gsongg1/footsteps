@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {search} from '../skills/footsteps/scripts/search.mjs'
 import {next} from '../skills/footsteps/scripts/next.mjs'
-const goal={intent:'path',school:'Harbour',companies:['Cedar'],roles:['Research Assistant','Engineer'],mode:'web'}
+const goal={sourceHosts:['example.org'],intent:'path',school:'Harbour',companies:['Cedar'],roles:['Research Assistant','Engineer'],mode:'web'}
 const source='https://example.org/cv'
 const job=(title,startDate,endDate)=>({title,startDate,endDate,source})
 const person=(id,...past)=>({id,name:'Example '+id,education:[{school:goal.school,source}],
@@ -59,7 +59,8 @@ test('searches from a public focus back to a dated CV, keeping private history l
   assert.match(defaults[1].query,/CV.*resume/)
   assert.doesNotMatch(JSON.stringify(defaults),/Research Assistant|Engineer/)
   const step=next({...goal,people:[person('a')],tried:[defaults[0].query]})
-  assert.match(step.query,/Example a.*Cedar.*CV.*resume/)
+  assert.match(step.query,/Harbour.*Cedar.*CV.*resume/)
+  assert.doesNotMatch(step.query,/Example a/)
   assert.equal(next({...goal,tried:[defaults[0].query],people:[person('a',ra)],want:1}).stop,'enough')
 })
 
@@ -86,14 +87,12 @@ test('concurrent past jobs can explain a connection without producing an ordered
   assert.deepEqual(run(person('b',job('Engineer','2022','2024-03'))),[])
 })
 
-test('two unproductive personal lookups cannot spend the whole budget',()=>{
+test('multiple people at one employer share a single history lookup',()=>{
   const people=['a','b','c','d'].map(id=>person(id))
   const input={...goal,people,tried:['"at Cedar" "Harbour"']}
-  for(let i=0;i<2;i++){
-    const step=next(input)
-    assert.equal(step.strategy,'history')
-    input.tried.push(step.query)
-  }
+  const step=next(input)
+  assert.equal(step.strategy,'history')
+  input.tried.push(step.query)
   assert.equal(next(input).strategy,'timeline')
   assert.equal(next({...input,dry:2}).stop,'stalled')
 })
