@@ -34,6 +34,18 @@
     ["NVIDIA", "research.nvidia.com"],
     ["Gibson Dunn", "gibsondunn.com/lawyer"],
     ["Morgan Stanley", "morganstanley.com/im"],
-    ["Kirkland & Ellis", "kirkland.com/lawyers"]
+    ["Kirkland & Ellis", "kirkland.com/lawyers"],
+    ["Meta", "meta.com"],
+    ["NPR", "npr.org"],
+    ["The Wall Street Journal", "wsj.com"],
+    ["CNN", "cnn.com"],
+    ["Latham & Watkins", "lw.com"],
+    ["Cooley", "cooley.com"],
+    ["WilmerHale", "wilmerhale.com"],
+    ["University of Washington", "washington.edu"],
+    ["University of California, Berkeley", "berkeley.edu"],
+    ["University of Cambridge", "cam.ac.uk"],
+    ["University of Michigan", "umich.edu"],
+    ["University of Minnesota", "umn.edu"]
   ]
 }

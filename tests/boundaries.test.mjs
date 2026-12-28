@@ -115,3 +115,13 @@ test('web command keeps the goal separate, enforces provenance and ends with ran
   assert.equal(miss.otherSchoolQueries,undefined)
   assert.doesNotMatch(JSON.stringify(miss),/other\.example|Avery|rank me/)
 })
+
+test('the standard destinations have scoped query plans without opening the public web',async()=>{
+  const {goals}=await import('./holdout/plan.mjs')
+  for(const goal of goals) {
+    const {hosts,queries}=publicPlan(goal)
+    assert.ok(hosts?.length>0,goal.companies[0])
+    assert.ok(queries.length>0 && queries.length<=5)
+    assert.ok(hosts.every(host=>!host.includes('*') && !host.includes('/')))
+  }
+})
