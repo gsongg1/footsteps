@@ -6,13 +6,19 @@ Imagine you went from data engineering into product. So did Kai, who now leads p
 
 Footsteps finds up to three alumni at companies you care about, compares the jobs you’ve held and suggests a question for each person. It works with Codex, Claude Code and other agents with web search.
 
-[Try the interactive demo](https://gsongg1.github.io/footsteps/) · [Copy the chat prompt](skills/footsteps/references/prompt.txt) · [Install](#install) · [Security and privacy](SECURITY.md)
+[Build an alumni search prompt](https://gsongg1.github.io/footsteps/) · [Copy the chat prompt](skills/footsteps/references/prompt.txt) · [Install](#install) · [Security and privacy](SECURITY.md)
 
 [![Fictional demo. Kai shares two past roles. In a separate PM search, changing your first job from data analysis to sales operations moves Jules ahead of Rowan.](docs/footsteps.gif)](https://gsongg1.github.io/footsteps/)
 
 [Still image](docs/preview.png) · [Download the offline demo](https://github.com/gsongg1/footsteps/raw/refs/heads/main/docs/Footsteps.html) · [See the two searches](#who-should-i-talk-to-first)
 
-Open the downloaded HTML in your browser to change the fictional starting job and preview a shareable card. You can also [inspect the demo code](docs/demo.js).
+## Try it without installing
+
+On a phone or computer, open the [free generator](https://gsongg1.github.io/footsteps/#try), clear the example and enter your school and up to three employers. Choose **Career path** to compare past jobs, or **Current role** to require a title today. Copy the preview into a chat with web search and check its citations. No résumé or account is required on the generator. Your chat provider may have its own access or usage limits.
+
+The [offline HTML](docs/Footsteps.html) also builds prompts and includes a fictional example. It cannot run a web search. [Inspect the code](docs/demo.js) or read the guides on [finding alumni](https://gsongg1.github.io/footsteps/find-alumni.html) and [informational interviews](https://gsongg1.github.io/footsteps/informational-interview.html).
+
+[Release notes](CHANGELOG.md) · [50-case retrieval check](tests/holdout/README.md)
 
 ## Install
 

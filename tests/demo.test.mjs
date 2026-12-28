@@ -20,7 +20,7 @@ test('offline demo pins the same script, styles and prompt as the static site',(
     assert.ok(html.includes("default-src 'none'"))
     assert.ok(html.includes("connect-src 'none'"))
     assert.ok(html.includes(read('skills/footsteps/references/prompt.txt').trim()))
-    assert.doesNotMatch(html,/<(?:script|link|iframe|img)\b[^>]*(?:src|href)=["']https?:/i)
+    assert.doesNotMatch(html.replace('<link rel="canonical" href="https://gsongg1.github.io/footsteps/">',''),/<(?:script|link|iframe|img)\b[^>]*(?:src|href)=["']https?:/i)
   }
 })
 

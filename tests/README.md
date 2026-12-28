@@ -10,6 +10,10 @@ After editing the static demo in `docs/`, run `node tests/build-demo.cjs` from t
 
 The tests use fictional histories. They check planning, filtering, evidence requirements, ranking and fallback behavior. The agent must still open the sources and judge whether each claim is supported.
 
+## December 27, 2026 · Search retrieval
+
+The [50-case check](holdout/README.md) yielded a tie on snippet coverage. The separate [usability plan](field-test.md) describes how to test the generator with volunteers.
+
 ## December 18, 2026 · One direct ChatGPT comparison
 
 > I went to UBC and moved from QA Engineer to Backend Engineer. Find one UBC alum who currently works as a software engineer at Anthropic and took a similar route. Use public web sources, cite the school and current job, mention any gaps, and suggest a question to ask.
