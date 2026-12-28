@@ -16,4 +16,4 @@ jobs:
           package-manager-cache: false
       - run: node --test tests/*.mjs
       - run: node tests/build-demo.cjs
-      - run: git diff --exit-code -- docs/Footsteps.html
+      - run: git diff --exit-code -- docs/
