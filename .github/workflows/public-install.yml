@@ -1,0 +1,18 @@
+name: Verify public Footsteps install
+on:
+  push:
+    branches: [check/footsteps-public-install]
+    paths: [.github/workflows/public-install.yml]
+permissions: {}
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Install the published skill into an empty project
+        run: npx --yes skills@1.11.0 add gsongg1/footsteps --skill footsteps -a codex -y
+      - name: Check the installed skill and its bundled demo
+        run: |
+          test -s .agents/skills/footsteps/SKILL.md
+          node .agents/skills/footsteps/scripts/run.mjs path-demo > result.json
+          node -e "const r = require('./result.json'); if (!r.fictional || !r.matches.length) process.exit(1)"
