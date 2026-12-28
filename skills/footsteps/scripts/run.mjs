@@ -1,3 +1,4 @@
+import {brief,compare} from './trial.mjs'
 import {publicPlan} from './sources.mjs'
 import {next} from './next.mjs'
 import {search} from './search.mjs'
@@ -26,6 +27,11 @@ async function readInput() {
 }
 
 async function run(command,firstRole) {
+  if (command==='brief') return brief(await readInput())
+  if (command==='trial') {
+    const {goal,people}=await readInput()
+    return compare(goal,people)
+  }
   if (command==='web') {
     const {goal,people}=await readInput()
     if(!goal || typeof goal!=='object' || Array.isArray(goal) || 'people' in goal) throw Error()
@@ -45,6 +51,6 @@ try {
   const result=await run(command,process.argv[3])
   console.log(JSON.stringify(result,null,result.fictional?2:0))
 } catch {
-  console.error('Invalid input. Use demo, path-demo or design, or pass JSON on stdin for public, web, plan, next or ranking. See references/discovery.md and references/input.md.')
+  console.error('Invalid input. Use demo, path-demo or design, or pass JSON on stdin for brief, trial, public, web, plan, next or ranking. See references/discovery.md and references/input.md.')
   process.exitCode=1
 }

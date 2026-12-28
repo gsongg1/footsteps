@@ -14,6 +14,10 @@ Help the user decide whom to talk to first and what to ask. Work in this chat. T
 - If asked for both, reuse evidence but run the two comparisons separately and label them. If the request is genuinely ambiguous, ask one combined question for the missing details. Do not make the user learn the modes.
 - For a fictional demo, run `node scripts/run.mjs path-demo` for different titles, `node scripts/run.mjs demo` for a target role or `node scripts/run.mjs design` for a film career. For the role demo, rerank with the fixed example command `node scripts/run.mjs demo "Sales Operations"`. Use stdin for real histories. Label fictional results. Never suggest contacting them.
 
+## Experimental comparison
+
+Only when the user asks for the simplified trial, use [the trial instructions](references/trial.md) instead of the two public commands below. Keep the same reader isolation, source checks, evidence standards and reply format.
+
 ## Find and compare
 
 1. Reuse confirmed details from this conversation. Ask only for missing essentials. Never require a résumé, LinkedIn URL or API key.
