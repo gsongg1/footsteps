@@ -1,3 +1,5 @@
+import {analyze,render} from './career.mjs'
+import careerDemo from './career-demo.mjs'
 import {publicPlan} from './sources.mjs'
 import {next} from './next.mjs'
 import {search} from './search.mjs'
@@ -26,6 +28,9 @@ async function readInput() {
 }
 
 async function run(command,firstRole) {
+  if(command==='career-demo')return render(analyze(careerDemo))
+  if(command==='career-json')return analyze(await readInput())
+  if(command==='career')return render(analyze(await readInput()))
   if (command==='web') {
     const {goal,people}=await readInput()
     if(!goal || typeof goal!=='object' || Array.isArray(goal) || 'people' in goal) throw Error()
@@ -43,8 +48,8 @@ async function run(command,firstRole) {
 try {
   const command=process.argv[2]
   const result=await run(command,process.argv[3])
-  console.log(JSON.stringify(result,null,result.fictional?2:0))
+  console.log(typeof result==='string'?result:JSON.stringify(result,null,result.fictional?2:0))
 } catch {
-  console.error('Invalid input. Use demo, path-demo or design, or pass JSON on stdin for public, web, plan, next or ranking. See references/discovery.md and references/input.md.')
+  console.error('Invalid input. Use career-demo, demo, path-demo or design, or pass JSON on stdin for career, career-json, public, web, plan, next or ranking. See references/discovery.md and references/input.md.')
   process.exitCode=1
 }

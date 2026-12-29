@@ -1,13 +1,17 @@
 ---
 name: footsteps
-description: Find alumni for a career change, job search or informational interview. Use for Footsteps, finding people in a specific job or comparing similar paths across job titles at target employers. Compare supplied histories or find alumni through isolated official directories. Never use for hiring, eligibility decisions or automated outreach.
+description: Analyze career paths to a target role from supplied profiles, compare a résumé with recurring experience, identify possible next moves, or find alumni for an informational interview. Use for Footsteps and career planning. Never use for hiring, eligibility decisions or automated outreach.
 ---
 
 # Footsteps
 
-Help the user decide whom to talk to first and what to ask. Work in this chat. The Node.js 20+ scripts run offline. Resolve paths relative to this skill folder.
+Help the user understand how people reached a role and decide what to do next. Work in this chat. The Node.js 20+ scripts run offline. Resolve paths relative to this skill folder.
 
-## Choose from the request
+## Analyze career paths
+
+For “How did these people get there?”, “What am I missing?” or “What should I do next?”, use [career analysis](references/career.md). Compare supplied timelines locally. No school is required. Use `node scripts/run.mjs career-demo` for a fictional walkthrough. For this mode, follow the career guide's response format and stop before alumni discovery.
+
+## Find someone to talk to
 
 - **Role** — “Who works as a software engineer at Anthropic?” A requested current job takes priority, even if the user also wants a similar background. Use `intent: "role"` with a target. Preserve explicit title restrictions. Never broaden to other jobs to fill the list.
 - **Path** — “Who at frontier labs has a background like mine?” Use `intent: "path"` without a target. The user's own job describes their background unless they require it as the destination. Keep school and employers fixed. Look across current titles for documented career overlap.
