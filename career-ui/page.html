@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src SCRIPT_HASH; style-src STYLE_HASH; font-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Footsteps · Career paths</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="wrap head">
+<div class="brand"><svg viewBox="0 0 30 28" width="26" fill="currentColor" aria-hidden="true"><rect x="0" y="15" width="8" height="12" rx="1.8"/><rect x="11" y="8" width="8" height="19" rx="1.8"/><rect x="22" y="1" width="8" height="26" rx="1.8"/></svg>Footsteps</div>
+<div class="row actions">
+<button data-do="help" id="help" class="quiet"><span data-icon="help"></span><span class="wide">How it works</span></button>
+<button class="primary" id="new" data-do="new"><span data-icon="plus"></span>New analysis</button>
+</div></div></header>
+<main>
+<div class="hero"><div class="wrap heroInner"><!--ART--><div id="intro"></div></div></div>
+<div class="bar"><div class="wrap row">
+<nav aria-label="Analysis">
+<button data-do="overview" aria-current="page">Overview</button>
+<button data-do="profiles">Profiles <span id="total"></span></button>
+<button data-do="plan">Action plan</button>
+</nav>
+<button data-do="export" id="export" class="quiet" aria-label="Save or export"><span data-icon="download"></span><span class="wide">Export</span></button>
+</div></div>
+<div class="wrap" id="view" tabindex="-1"></div>
+<noscript>Enable JavaScript to compare career histories on this device.</noscript>
+</main>
+<footer class="wrap"><span data-icon="lock"></span>Only in this tab. Export a copy before closing.<button class="link" data-do="help">Privacy & method</button></footer>
+<dialog id="modal" aria-labelledby="dialog-title"><div class="dialogTop"><h2 id="dialog-title"></h2><button data-do="close" aria-label="Close" class="icon" data-icon="close"></button></div><div id="body"></div></dialog>
+<div role="status" id="notice"></div>
+<script>/*APP*/</script>
+</body></html>
