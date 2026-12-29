@@ -2,13 +2,36 @@
 // Only the agent chooses the wording of the two searches.
 import {publicPlan} from './sources.mjs'
 import {search} from './search.mjs'
+import {readFileSync} from 'node:fs'
+import {schoolFor,employerFor} from './catalog.mjs'
+
+const directories=JSON.parse(readFileSync(new URL('../data/directories.json',import.meta.url)))
+
+// Directory additions come only from the original goal and the offline catalog.
+// Keep the existing validation and combined limit on supplemental hosts.
+function directoryHosts(goal) {
+  if(goal.includeDirectories!==true)return []
+  const school=schoolFor(goal)[0]
+  const schools=Object.hasOwn(directories.schools,school)?directories.schools[school]:[]
+  const employers=goal.companies.flatMap(c=>directories.employers[employerFor(c)?.[0]]??[])
+  return [...new Set([...employers,...schools.slice().reverse()])]
+}
+
+function scoped(goal,extra=directoryHosts(goal)) {
+  if(!extra.length)return goal
+  const {sourceHosts=[]}=goal
+  if(!Array.isArray(sourceHosts)||sourceHosts.length>12)throw Error('Check official hosts')
+  return {...goal,sourceHosts:[...new Set([...sourceHosts,...extra])]}
+}
 
 export function brief(goal) {
-  const {hosts,stop}=publicPlan({...goal,limit:2})
+  const extra=directoryHosts(goal)
+  const {hosts,stop}=publicPlan({...scoped(goal,extra),limit:2})
   if(stop) return {stop}
   const {school,companies,target,publicSteps,publicFocus}=goal
   const path=goal.intent==='path'
   return {hosts,school,companies,searches:2,opens:2,
+    ...(extra.length?{directoryHosts:extra}:{}),
     ...(path?{priorTerms:publicSteps??(publicFocus?[publicFocus]:[])}:{currentTitle:target})}
 }
 
@@ -26,7 +49,7 @@ export function compare(goal,people) {
       for(const level of levels) variants.add(level+' '+goal.target)
     }
   }
-  const result=search({...goal,targetVariants:[...variants],people,mode:'web',expanded:true})
+  const result=search({...scoped(goal),targetVariants:[...variants],people,mode:'web',expanded:true})
   for (const m of result.matches) {
     const steps=m.pairs.map(([,j])=>m.prior[j])
     if(steps.length>=2) {

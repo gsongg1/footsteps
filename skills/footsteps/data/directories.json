@@ -1,0 +1,20 @@
+{
+  "schools": {
+    "University of British Columbia": ["www.cs.ubc.ca", "www.sauder.ubc.ca"],
+    "University of Toronto": ["www.rotman.utoronto.ca"],
+    "University of Waterloo": ["cs.uwaterloo.ca"],
+    "Massachusetts Institute of Technology": ["mitsloan.mit.edu", "www.eecs.mit.edu"],
+    "Stanford University": ["www.gsb.stanford.edu", "www.cs.stanford.edu"],
+    "Carnegie Mellon University": ["www.cs.cmu.edu"]
+  },
+  "employers": {
+    "Google": ["research.google"],
+    "Meta": ["ai.meta.com"],
+    "Yale University": ["medicine.yale.edu", "som.yale.edu"],
+    "University of California, Berkeley": ["eecs.berkeley.edu", "haas.berkeley.edu"],
+    "University of Michigan": ["cse.engin.umich.edu", "michiganross.umich.edu"],
+    "University of Minnesota": ["cse.umn.edu", "carlsonschool.umn.edu"],
+    "University of Washington": ["www.cs.washington.edu", "foster.uw.edu"],
+    "University of Cambridge": ["www.cst.cam.ac.uk", "www.jbs.cam.ac.uk"]
+  }
+}
