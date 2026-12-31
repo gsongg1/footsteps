@@ -24,6 +24,22 @@ test('offline demo pins the same script, styles and prompt as the static site',(
   }
 })
 
+test('site navigation uses local files and standalone navigation stays in the document',()=>{
+  const guides=['find-alumni.html','informational-interview.html']
+  for(const file of guides){
+    const guide=read('docs/'+file)
+    assert.ok(page.includes('href="'+file+'"'))
+    assert.ok(guide.includes('href="index.html#try"'))
+    assert.ok(guide.includes('href="index.html"'))
+    assert.doesNotMatch(guide,/<a [^>]*href="(?:https?:|\.\/)/)
+  }
+  assert.equal(page.match(/href="pilot\/index\.html" target="_blank" rel="noopener"/g)?.length,2)
+  assert.ok(read('docs/pilot/index.html').includes('Career planner'))
+  assert.doesNotMatch(page,/<a [^>]*href="https?:|npx skills/)
+  assert.doesNotMatch(demo,/<a [^>]*href="(?!#)|npx skills/)
+  assert.ok(demo.includes('SIL OPEN FONT LICENSE'))
+})
+
 test('selecting each demo history agrees with the ranker and previews a nameless card',async t=>{
   const elements=new Map()
   function getElementById(id) {
@@ -55,10 +71,12 @@ test('selecting each demo history agrees with the ranker and previews a nameless
     assert.equal(getElementById('name').textContent,best.name)
     assert.equal(getElementById('first').textContent,request.roles[0])
     assert.equal(getElementById('last').textContent,best.title)
+    assert.ok(getElementById('demoMode').textContent.startsWith(i===0?'Career path':'Current role'))
     assert.equal(getElementById('sharing').hidden,true)
     getElementById('share').click()
     assert.equal(getElementById('sharing').hidden,false)
     const text=getElementById('card').textContent
+    assert.doesNotMatch(text,/github\.com/)
     assert.ok(text.includes(request.roles.join(' → ')))
     for(const forbidden of [best.name,best.school,best.company])assert.ok(!text.includes(forbidden))
   }

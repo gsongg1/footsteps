@@ -21,7 +21,17 @@ test('role mode excludes all history and requires a current title',()=>{
   const {text}=generate({mode:'role',jobs:'Sensitive role',companies:'Nintendo'})
   assert.ok(text.includes('"Designer"'))
   assert.ok(!text.includes('Sensitive'))
+  assert.doesNotMatch(text,/shared jobs/)
+  assert.match(text,/current title at that employer/)
   assert.equal(generate({mode:'role',target:''}).field,'target')
+})
+
+test('manual queries stay separate by employer and only include the active public criteria',()=>{
+  const input={school:'  Harbour  School ',companies:'Cedar AI,  Bright Hill; North Pier',jobs:'Private Assistant, Designer',target:'Editor'}
+  const queries=['"Harbour School" "Cedar AI"','"Harbour School" "Bright Hill"','"Harbour School" "North Pier"']
+  assert.deepEqual(generate(input).queries,queries)
+  assert.deepEqual(generate({...input,mode:'role'}).queries,queries.map(q=>q+' "Editor"'))
+  assert.deepEqual(generate({...input,companies:'North Pier'}).queries,[queries[2]])
 })
 
 test('invalid or unsafe inputs never produce a prompt',()=>{
@@ -31,6 +41,7 @@ test('invalid or unsafe inputs never produce a prompt',()=>{
     const result=generate(patch)
     assert.ok(result.error)
     assert.equal(result.text,undefined)
+    assert.equal(result.queries,undefined)
   }
 })
 
@@ -40,4 +51,16 @@ test('page has no submission or automatic data transfer and only writes text',()
   assert.doesNotMatch(read('index.html'),/<form\b|\son\w+=/i)
   for(const policy of ["base-uri 'none'","form-action 'none'","connect-src 'none'","object-src 'none'"])
     assert.ok(read('index.html').includes(policy))
+})
+
+test('obvious contact details and equivalent duplicate employers never reach copy controls',()=>{
+  for(const patch of [{school:'Example 555-013-0123'},{jobs:'Analyst (555) 333 1212'},
+    {companies:'Maple, Ｍａｐｌｅ'},{target:'Manager +1 212.555.1234',mode:'role'},
+    {school:'www.example.org'},{school:'www。example.org'},
+    {companies:'Testing  Lab, Testing Lab'},{target:'555‑013‑0123',mode:'role'},
+    {jobs:'555–1212'},{target:'Director 555/0100',mode:'role'},{jobs:'555•0100'},{companies:'(555) 123 4567'}]) {
+    assert.ok(generate(patch).error)
+    assert.equal(generate(patch).queries,undefined)
+  }
+  assert.ok(generate({jobs:'Level 3, 3D Designer',companies:'3M, 7-Eleven'}).text)
 })

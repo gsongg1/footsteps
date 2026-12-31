@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-063Eugjwjc/Wd9HL4fKpx3W61aQwTvoF0Q0HUxskedU='; style-src 'sha256-eIx7SEfXCTvAhYXYIGZftzfDexjT8Br9+NmhTXepFsQ='; font-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OE5WTjcti+m32PG9xtsWwFAuqu0ahfFtWMuds5BeFqc='; style-src 'sha256-lnrcpzvI+LqcxJN4CH1+PfrGCNhfLlibY91EIetmpcs='; font-src data:; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23165942%22/%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M4%2018h6v9H4zm9-6h6v15h-6zm9-7h6v22h-6z%22/%3E%3C/svg%3E">
 <title>Footsteps · Career planner</title>
 <style>/* Keep OFL.txt with this file. */
 :root { --taste-gap-instrumentsans: normal; }
@@ -593,6 +594,11 @@ body[data-mode="-1"]>header,body[data-mode="-1"]>main,body[data-mode="-1"]>foote
 #view .field select{max-width:100%;min-width:0}
 #view .pick>span{min-width:0;max-width:100%}
 #view .pick.personal>span{gap:2px}
+#view .pick.personal{box-shadow:inset 0 0 0 1px #b4c9be;background:white;padding-inline:4px;min-width:80px;justify-content:center}
+#view .pick.personal:hover{background:#f0f6f1}
+#view .pick.personal svg{flex:none;color:var(--accent)}
+#view .matrix .skillName{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#a0b8ae}
+#view .tracks+.row{flex-wrap:wrap}
 #view .pick:focus-within{outline-offset:0}
 #modal{scroll-padding-top:86px}
 #modal .dialogTop h2{font-size:21px;line-height:1.25}
@@ -603,6 +609,7 @@ body[data-mode="-1"]>header,body[data-mode="-1"]>main,body[data-mode="-1"]>foote
  #view .tally{flex-wrap:wrap}
  #view .tally button{min-width:24px}
  #view .matrix .pick{min-height:36px}
+ #view .pick.personal{min-width:0;width:calc(100% - 4px);max-width:86px;padding-inline:2px}
  #view .history .tag,#view .transfer,#view .letter button,.workActions .quiet{min-height:42px}
  #view .letter textarea{font-size:18px;padding:14px}
  #view .matrix .switch{min-height:40px}
@@ -614,10 +621,27 @@ body[data-mode="-1"]>header,body[data-mode="-1"]>main,body[data-mode="-1"]>foote
  #view .matrix .skillName{font-size:14px}
  #view .pick.personal>span{font-size:12px}
  #view .matrix .viewPeer{padding-inline:1px}
- #view .matrix .pick.personal svg{display:none}
+ #view .matrix .pick.personal svg{width:11px}
  .studying .workActions{gap:2px}
  .studying .workActions .quiet{padding-inline:4px}
 }
+
+.sampleGuide{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#285243;background:var(--wash);border-radius:8px;padding:12px 16px;margin-bottom:24px;font-size:16px;line-height:1.4}
+.sampleGuide .secondary{flex:none;min-height:42px;border-color:#97b4a6;color:#134b39;background:#fff}
+.homeLink{padding:10px;color:var(--accent);font-size:15px;text-underline-offset:4px}
+@media(max-width:730px){
+  .sampleGuide{display:block;font-size:15px;padding:14px;margin-bottom:18px}
+  .sampleGuide .secondary{display:flex;margin-top:10px}
+  #switcher .keys{flex:1;justify-content:space-between}
+  #switcher .extras{display:none}
+}
+
+@media(max-width:730px){
+  .studying .workActions [data-do=export] span{display:inline}
+  .studying .workActions [data-do=export] svg{display:none}
+  .studying .mobileWordmark{display:none}
+}
+.saveHint{font-size:14px;line-height:1.4;color:var(--mid);margin:0 0 18px}
 </style>
 </head>
 <body><aside id="switcher" aria-label="Career planner"></aside>
@@ -932,7 +956,7 @@ function advice(r,selected='',preferred=''){
     r.paths.find(p=>!topic||topic.ids.includes(p.id))
   const role=path.roles.at(-1)
   if(!topic)return {title:'Explore the move from '+role,why:'The last recorded role for '+path.id+' was '+role+'.',
-    steps:['List two tasks you have in common with a '+role+'.','Find a project where you made a similar decision.','Write down what changed and what you learned.'],
+    steps:['List two tasks you share with someone working as '+role+'.','Find a project where you made a similar decision.','Write down what changed and what you learned.'],
     question:'What part of your work as '+role+' helped you most when you moved into '+r.target+'?',id:path.id}
   const t=topic.topic
   const phrase=['Model evaluations','Customer interviews','Product analytics','Pricing research'].includes(t)?key(t):t
@@ -1009,6 +1033,7 @@ const btn=(what,text,style='secondary',extra='')=>'<button class="'+style+'" dat
 const opt=(v,text,current)=>'<option value="'+h(v)+'" '+(v===current?'selected':'')+'>'+h(text)+'</option>'
 let data=sample(),report=analyze(data),tab='overview',filter='All',chosen='',draft=null,dirty=false,checked=new Set(),noticeTimer
 const modal=$('modal')
+modal.addEventListener?.('close',()=>{if(!modal.open)firstProfile=null})
 function notify(text){
   clearTimeout(noticeTimer)
   $('notice').textContent=text
@@ -1032,7 +1057,8 @@ function fail(message,el){
 }
 function summary(){
   const c=report.coverage
-  return c.ordered+' of '+c.unique+' '+(c.unique===1?'profile has':'profiles have')+' a complete path.'
+  if(c.unique===1)return c.ordered?'One complete path.':'This profile needs review.'
+  return c.ordered+' of '+c.unique+' profiles have a complete path.'
 }
 function refresh(){
   report=analyze(data)
@@ -1077,7 +1103,7 @@ function empty(){
 }
 function repair(note){
   switch(note){
-    case 'overlap or uncertain order':return 'Two jobs overlap. If you switched jobs in the same year, add the months. Leave genuine overlaps as they are.'
+    case 'overlap or uncertain order':return 'The dates overlap or don’t show which job came first. Add months for a same-year move if known. Leave genuine overlaps as they are.'
     case 'missing dates':return 'Add the current start date and the start and end dates for each earlier job, if known.'
     case 'no earlier jobs':return 'Add an earlier job with dates to see a path to this role.'
     case 'no confirmed current match':return 'Check that the current job has started and its title and employer match your goal.'
@@ -1176,10 +1202,27 @@ function details(what,i){
     (what==='evidence'&&ids.length?'<div class="bottom">'+btn('focus','Plan for this topic','primary','data-index="'+i+'"')+'</div>':''))
 }
 const field=(id,name,value='',placeholder='',extra='')=>'<label class="field">'+name+'<input id="'+id+'" type="text" value="'+h(value)+'" placeholder="'+h(placeholder)+'" autocomplete="off" '+extra+'></label>'
+// Keep the unfinished timeline only while moving between the two setup steps.
+let firstProfile
+function backToGoal(){
+  const {base}=draft
+  firstProfile={
+    title:$('nowTitle').value===base.target?undefined:$('nowTitle').value,
+    company:$('nowCompany').value===base.companies[0]?undefined:$('nowCompany').value,
+    startDate:$('nowStart').value,
+    paste:$('paste').value,
+    jobs:Array.from($('jobs').children,el=>{
+      const value=name=>el.querySelector('[data-'+name+']').value
+      return {title:value('title'),startDate:value('start'),endDate:value('end'),topics:[value('topics')]}
+    })
+  }
+  goal(true,base)
+}
 function goal(fresh=false,values){
+  if(!values)firstProfile=null
   const d=values??(fresh?{companies:[],roles:[]}:data)
   openBox(fresh?'New analysis':'Edit goal',
-    '<div class="stack"><p class="muted">'+(fresh?'Start with your goal. Next, add a timeline for someone who already has this job.':'Use the exact job title and employers you want to count. Changing them can exclude existing profiles.')+'</p>'+
+    '<div class="stack"><p class="muted">'+(fresh?'Enter your goal, then add an anonymous timeline for someone in that job. Footsteps works in this tab and doesn’t look people up.':'Use the exact job title and employers you want to count. Changing them can exclude existing profiles.')+'</p>'+
     field('target','Target job title',d.target,'Product Manager','maxlength="100"')+
     field('companies','Target employers',d.companies.join(', '),'One or more, separated by commas')+
     field('mine','Your job titles, earliest first',d.roles.join(', '),'Analyst, Product Manager')+
@@ -1213,10 +1256,13 @@ function editor(id,base){
   const d=base??data
   if(!id&&d.people.length>=128)return openBox('Profile limit','This analysis already contains 128 profiles.')
   const p=d.people.find(p=>p.id===id)
-  const [now,...earlier]=p?.experience??[{title:d.target,company:d.companies[0]},{}]
+  const saved=base&&firstProfile
+  const [now,...earlier]=p?.experience??[{title:saved?.title??d.target,company:saved?.company??d.companies[0],
+    startDate:saved?.startDate},...(saved?.jobs??[{}])]
+  firstProfile=null
   draft={id:id??newId(d.people),base,editing:!!p}
   openBox((p?'Edit ':'Add profile ')+draft.id+(d.fictional?' · Fictional example':''),
-    '<div class="stack"><p class="muted">'+(d.fictional?'Use fictional information here. Choose New analysis for real histories.':'Use one person per profile. Leave out names and contact details.')+'</p>'+
+    '<div class="stack"><p class="muted">'+(d.fictional?'Use fictional information here. Choose New analysis for real histories.':'Use only histories you have permission to use. Leave out names and contact details.')+'</p>'+
     '<h3>Current job</h3>'+field('nowTitle','Title',now.title,'Product Manager','maxlength="100"')+
     '<div class="fields">'+field('nowCompany','Employer',now.company,'Company','list="employers" maxlength="100"')+
     field('nowStart','Start date',now.startDate,'2024-02','maxlength="7"')+'</div><datalist id="employers">'+d.companies.map(c=>'<option value="'+h(c)+'"></option>').join('')+'</datalist>'+
@@ -1226,6 +1272,10 @@ function editor(id,base){
     '<small>Use the same wording for shared skills. Separate them with commas.'+(d.topics.length?' Current topics include '+h(d.topics.slice(0,4).join(', '))+'.':'')+'</small></div>'+
     '<div class="bottom">'+(p?btn('delete','Remove profile','danger'):base?btn('backGoal','Back','quiet'):'')+
     btn('close','Cancel','quiet')+btn('save',base?'See analysis':'Save profile','primary')+'</div>')
+  if(saved?.paste){
+    $('paste').value=saved.paste
+    $('paste').closest('details').open=true
+  }
 }
 function validDate(el){
   const value=el.value.trim()
@@ -1341,7 +1391,7 @@ document.addEventListener('click',async event=>{
     case 'overview':case 'plan':case 'profiles':go(what);break
     case 'new':goal(true);break
     case 'edit':goal(false);break
-    case 'backGoal':goal(true,draft.base);break
+    case 'backGoal':backToGoal();break
     case 'start':case 'updateGoal':saveGoal(what==='start');break
     case 'closest':go('profiles','Closest paths');break
     case 'filter':filter=name;rerender('[data-name="'+name+'"]');break
@@ -1379,18 +1429,18 @@ document.addEventListener('click',async event=>{
       break
     case 'import':$('file').click();break
     case 'export':
-      openBox('Save your analysis','<div class="stack"><p>Download a private copy to this device. The project includes your inputs and all job timelines. Reopen it under New analysis.</p>'+
+      openBox('Save your analysis','<div class="stack"><p>Save your goal, timelines, experience ratings and active checklist to this device. Reopen the JSON file with <b>Open a saved project</b>.</p>'+
         btn('project',icon('download')+' Save project (.json)','primary')+
-        '<p class="desc">The text report includes profile IDs and your selected action plan. Both files include the active checklist. Copy draft questions separately.</p>'+
+        '<p class="desc">The report is for reading only. Both files are unencrypted. Draft questions and other checklists stay in this tab. Copy drafts before leaving.</p>'+
         btn('report',icon('download')+' Download report (.txt)')+'</div>')
       break
-    case 'project':exportFile('Footsteps-project.json',saveProject());break
+    case 'project':exportFile('Footsteps-project.json',saveProject());dirty=false;break
     case 'report':exportFile('Footsteps-report.txt',render(report).split(/\n(?:Next step —|Remove one profile and the count)/)[0]+'\n\n'+planText()+'\nBased only on supplied examples. These are not hiring requirements.');break
     case 'help':
       openBox('How Footsteps works','<div class="stack"><p>Compare your experience with the jobs people held before reaching a role you want.</p>'+
        '<div><h3>Start with a few timelines</h3><p class="desc">Use New analysis to enter your target, your jobs and one or more anonymous profiles. You supply the dates and roles. Footsteps doesn’t look people up.</p></div>'+
        '<div><h3>Check the evidence</h3><p class="desc">The current title and employer must match exactly, ignoring case and spacing. We compare earlier jobs in order and exclude overlapping or incomplete histories. Each person counts once per topic. The closest paths share the most roles in order.</p></div>'+
-       '<div><h3>Choose a next step</h3><p class="desc">Mark each topic on Overview. The plan prioritizes experience you haven’t tried, then unclear areas, then skills you can demonstrate. Selected examples can’t predict hiring outcomes.</p></div>'+
+       '<div><h3>Choose a next step</h3><p class="desc">Select a skill and rate your experience. Your plan changes as you move from checking what you know to practicing or showing your work. Selected examples can’t predict hiring outcomes.</p></div>'+
        '<p class="note">Your entries stay in this tab. No tracking, uploads or automatic saving. Export to keep them. Reloading clears your work and restores the fictional example.</p></div>')
       break
   }
@@ -1413,6 +1463,9 @@ const asList=items=>new Intl.ListFormat('en').format(items)
 const count=(n,noun)=>n+' '+noun+(n===1?'':'s')
 const same=(s,t)=>key(s)===key(t)
 const addButton=()=>btn('add',icon('plus')+' Add profile','secondary')
+const profileList=()=>data.people.length===1?
+  btn('person','View profile','link','data-id="'+h(data.people[0].id)+'"'):
+  action('browse','View all '+count(data.people.length,'profile'),'','link')
 let mode=-1,selectedTopic='',differences=false,via='',org='',person='',subject='',memo=new Map(),pair=[]
 function orderedProfiles(){
   return [...new Set([...report.closest,...report.paths.map(p=>p.id)])].map(pathBy)
@@ -1427,7 +1480,7 @@ function archive(){
   const issues=data.people.filter(p=>reason(p.id))
   return `<div class="archive"><div>${summary()}</div>
     ${issues.length?action('issues',count(issues.length,'profile')+' to review','','caution'):''}
-    ${mode===1?'':action('browse','View all '+count(data.people.length,'profile'),'','link')}${addButton()}</div>`
+    ${mode===1?'':profileList()}${addButton()}</div>`
 }
 function browse(issuesOnly=false){
   const list=data.people.filter(p=>!issuesOnly||reason(p.id))
@@ -1438,6 +1491,7 @@ function browse(issuesOnly=false){
 }
 
 function looseEnds(){
+  if(data.people.length===1)return empty()
   return `<div class="box empty"><h2>${data.people.length?'Check the timelines':'Start with one profile'}</h2>
     <p>${data.people.length?'No paths have a confirmed destination and a complete sequence of earlier jobs.':'Use a timeline for someone in the role you want.'}</p>
     ${data.people.length?action('issues','Review profiles','','primary'):''} ${addButton()}</div>`
@@ -1457,15 +1511,23 @@ function comparePaths(){
   const active=shown.find(t=>same(t.topic,selectedTopic))||shown[0]
   const options=all.map(p=>[p.id,p.id+' · '+p.company])
   const path=p=>[...p.roles,data.target].map(r=>h(r)).join('<span aria-hidden="true"> → </span>')
-  let finding=b?asList(peers.map(p=>p.id))+(equalRoles?' followed the same path.':' held different roles before becoming '+data.target+'.'):'Add another timeline to compare it with '+a.id+'.'
+  let finding=b?asList(peers.map(p=>p.id))+(equalRoles?' followed the same path.':' held different roles before becoming '+data.target+'.'):
+    relevant.length?'Rate your experience in the “You” column to update your plan. Add a second profile to compare paths.':
+    a.id+' has no skills or projects listed. Add any you know about, or explore the move using job titles.'
   if(delta.length===1){
     const t=delta[0],id=peers.find(p=>t.ids.includes(p.id)).id
     finding+=' Only '+id+' lists '+topicName(t.topic)+'.'
   }else if(b&&relevant.length)finding+=delta.length?' They differ on '+count(delta.length,'topic')+'.':' Both list the same experience.'
   const titles=head('Compare experience',finding)
   const track=equalRoles?`<p class="routeLine">${path(a)}</p>`:peers.map(p=>`<p class="routeLine"><b>${h(p.id)}</b> ${path(p)}</p>`).join('')
+  const header=titles+`<div class="tracks">${track}</div>`
+  if(!b&&!relevant.length){
+    return header+`<div class="row">
+      ${btn('editPerson','Add skills or projects','secondary','data-id="'+h(a.id)+'"')}
+      ${btn('plan','View action plan','primary')}</div>`+archive()
+  }
   const chooser=(p,i)=>`<th scope="col">
-    <label class="pick"><span>${h(p.id)}${icon('chevron')}</span>${selectChoice('peer'+i,options,p.id,'Profile '+(i+1))}</label>
+    ${b?`<label class="pick"><span>${h(p.id)}${icon('chevron')}</span>${selectChoice('peer'+i,options,p.id,'Profile '+(i+1))}</label>`:h(p.id)}
     ${btn('person',h(p.company),'viewPeer','data-id="'+h(p.id)+'" aria-label="Review '+h(p.id)+' at '+h(p.company)+'"')}</th>`
   const col=t=>`<tr class="${active===t?'picked':''}">
     <th scope="row">${action('skill',h(t.topic),t.topic,'skillName','aria-pressed="'+(active===t)+'"')}</th>
@@ -1475,11 +1537,11 @@ function comparePaths(){
     ${peers.map(p=>t.ids.includes(p.id)?'<td class="yes">'+icon('tick')+'<span class="sr">Listed</span></td>':'<td class="missing"><span aria-hidden="true">—</span><span class="sr">Unlisted</span></td>').join('')}
     </tr>`
   const table=`<div class="matrix">
-    <table><thead><tr><th scope="col" class="scope">Earlier work${b?action('toggle','Differences only','','switch','aria-pressed="'+differences+'"'):''}</th>
+    <table><thead><tr><th scope="col" class="scope">Earlier work${b&&relevant.length?action('toggle','Differences only','','switch','aria-pressed="'+differences+'"'):''}</th>
     <th scope="col">You</th>${peers.map(chooser).join('')}</tr></thead>
-    <tbody>${shown.map(col).join('')||`<tr><td colspan="${2+peers.length}">${relevant.length?'Both profiles list the same topics.':'These profiles have no topics to compare.'}</td></tr>`}</tbody></table>
-    <div class="tableFoot"><span>A dash means the profile didn’t mention that skill.</span>
-    ${action('browse','View all '+count(data.people.length,'profile'),'','link')}</div>
+    <tbody>${shown.map(col).join('')||`<tr><td colspan="${2+peers.length}">${relevant.length?'Both profiles list the same topics.':'Neither profile lists skills or projects. Select an employer above to edit a profile.'}</td></tr>`}</tbody></table>
+    <div class="tableFoot"><span>${shown.some(different)?'A dash means the profile didn’t mention that skill.':shown.length?'Select a skill to see your next step.':''}</span>
+    ${profileList()}</div>
     </div>`
   let detail=''
   if(active){
@@ -1489,11 +1551,11 @@ function comparePaths(){
     const ticks=report.paths.length<=18?report.paths.map(p=>action('trace','<span></span>'+(report.paths.length<=8&&p.id.length<5?'<small>'+h(p.id)+'</small>':''),p.id,active.ids.includes(p.id)?'inSample':'','title="'+h(p.id)+(active.ids.includes(p.id)?' · Listed':' · Unlisted')+'" aria-label="Review '+h(p.id)+' · '+(active.ids.includes(p.id)?'Listed':'Unlisted')+'"')).join(''):''
     detail=`<section class="response" aria-live="polite"><div><h3>${h(e.title)}</h3><p>${h(e.steps[0])}</p>
       ${btn('focus','View action plan','primary ts-button','data-index="'+report.evidence.indexOf(active)+'"')}</div>
-      <div class="coverage"><b>${active.count} of ${active.total} complete profiles</b>
+      <div class="coverage"><b>${active.total===1?'One complete profile':active.count+' of '+active.total+' complete profiles'}</b>
       <div class="tally">${ticks}</div><p>${h(active.topic)} · ${b?h(evidence):h(a.id)+' mentions this.'}</p>${uncertainty(active)}</div>
     </section>`
   }
-  return titles+`<div class="tracks">${track}</div>`+table+detail+archive()
+  return header+table+detail+archive()
 }
 
 let initialSection=1,section=initialSection
@@ -1559,12 +1621,15 @@ function timelineKey(p){
     key(j.title),key(j.company||''),j.startDate,j.endDate,(j.topics||[]).map(key).sort()
   ]))
 }
-function retainDrafts(next){
+function invalidDrafts(next){
   const incoming=new Map(next.people.map(p=>[p.id,timelineKey(p)]))
-  for(const k of memo.keys()){
+  return [...memo.keys()].filter(k=>{
     const [id]=JSON.parse(k)
-    if(incoming.get(id)!==timelineKey(record(id)))memo.delete(k)
-  }
+    return incoming.get(id)!==timelineKey(record(id))
+  })
+}
+function retainDrafts(next){
+  for(const k of invalidDrafts(next))memo.delete(k)
 }
 let openQuestion=false
 function conversation(){
@@ -1593,6 +1658,7 @@ function conversation(){
       <div><b>${h(j.title)}</b>${j!==now&&j.topics?.length?'<div class="tags">'+j.topics.map(t=>action('topic',h(t),t,'tag','aria-pressed="'+(!!topic&&same(t,topic)&&!openQuestion)+'"')).join('')+'</div>':''}</div></div>`).join('')}
     ${extra?`<div class="asideNote">Same route as ${h(related.id)}, who also lists <b>${h(extra)}</b>. ${action('extra','Ask '+h(related.id)+' '+icon('right'),related.id,'link','data-extra="'+h(extra)+'"')}</div>`:''}</div>`
   const draftBox=`<div class="pane letter"><div class="questionLabel">Draft question</div>
+    <p class="desc">Edits stay in this tab. Copy your question separately before closing or changing this profile.</p>
     <textarea aria-label="Question for ${h(p.id)}" data-memo="${h(memoKey)}" data-subject="${h(topic)}" rows="5">${h(memo.get(memoKey)??prompt)}</textarea>
     <div class="between">${topic?action('open',openQuestion?'Use topic question':'Ask about unlisted work','','link'):''}
       ${action('copy','Copy question','','primary ts-button')}</div>
@@ -1646,10 +1712,11 @@ assessTopic=function(i,value){
 commit=function(next,view,focus='',completed=[],{replace=false,preferred=''}={}){
   const result=analyze(next)
   const reset=replace||!same(data.target,next.target)
+  if(edition.approveChange&&!edition.approveChange(next,reset))return
   if(reset){
     memo.clear()
     progressByTask.clear()
-    if(replace)notesDraft.clear()
+    if(replace)edition.reset?.()
     person=preferred
     pair=[]
     mode=1
@@ -1701,15 +1768,16 @@ function drawRail(){
   $('switcher').innerHTML=`<div class="studyNav"><div class="wordmark">Footsteps</div>
     <div class="keys">${pages.map((name,i)=>pilotButton('page',icon(name)+'<span>'+name+'</span>','keyBtn',i,
       'aria-pressed="'+(active===i+1)+'"'+(shortcutsEnabled?' aria-keyshortcuts="'+(i+1)+'"':''))).join('')}</div>
-    <div class="extras">${pilotButton('task',icon('flag')+'<span>Test task</span>','quiet','','aria-label="Test task"')}</div></div>`
+    <div class="extras">${edition.rail()}</div></div>`
 }
 function projectTools(){
   openBox('Project',`<div class="projectLinks">
+    ${edition.railLink||''}
     ${btn('overview','Overview')+action('browse','All profiles ('+data.people.length+')')+btn('edit','Edit goal')+
       btn('new','New analysis')+btn('import','Open a saved project')+btn('help','How it works')}
     <input type="file" id="file" accept="application/json,.json" hidden></div>
     <label class="check"><input type="checkbox" id="shortcuts" ${shortcutsEnabled?'checked':''}>Use keys 1–4 for Compare, Routes, Ask and Plan</label>
-    <p class="desc">Opening a project replaces this tab’s work. Export the current plan first and copy any questions you want to keep.</p>`)
+    <p class="desc">A new or reopened project replaces this tab’s work. To keep it, use Export → Save project (.json) first. Copy draft questions separately.</p>`)
 }
 showPerson=function(id){
   baseShowPerson(id)
@@ -1734,7 +1802,14 @@ function addConnections(){
     root.querySelector('.tracks')?.insertAdjacentHTML('afterbegin',
       '<p class="routeLine ownRoles"><b>Your roles</b> '+h(data.roles.join(' → '))+'</p>')
     const active=root.querySelector('.skillName[aria-pressed=true]')
-    if(!active)return
+    if(!active){
+      const plan=root.querySelector('[data-do=plan]')
+      if(plan&&report.paths.length===1){
+        const id=report.paths[0].id
+        plan.insertAdjacentHTML('afterend',pilotButton('ask','Ask '+h(id)+' '+icon('right'),'quiet',id))
+      }
+      return
+    }
     const peers=Array.from(root.querySelectorAll('[data-choice^=peer]'),el=>el.value)
     const topic=report.evidence.find(t=>t.topic===active.dataset.value)
     const id=peers.find(pid=>topic.ids.includes(pid))
@@ -1772,6 +1847,8 @@ refresh=function(){
   drawRail()
   addConnections()
   const root=$('view')
+  const intro=edition.intro?.()
+  if(intro)root.insertAdjacentHTML('afterbegin',intro)
   const title=root.querySelector('h2')
   if(title){
     title.setAttribute('role','heading')
@@ -1806,7 +1883,7 @@ function showQuestion(id){
 }
 // The shared controls start on Compare and use zero-based keyboard shortcuts.
 function switchTo(index,focus=true){
-  if(!focus){mode=1;go('profiles');exercise();return}
+  if(!focus){mode=1;go('profiles');edition.start?.();return}
   if(index<0||index>3)return
   if(index===3){go('plan');return}
   if(index===2&&tab==='plan'){
@@ -1829,9 +1906,7 @@ document.addEventListener('click',e=>{
   const {pilot:key,value}=b.dataset
   if(key==='page')switchTo(Number(value))
   if(key==='ask')showQuestion(value)
-  if(key==='task')exercise()
-  if(key==='feedback')feedback()
-  if(key==='copyNotes')copyNotes()
+  if(edition.actions&&Object.hasOwn(edition.actions,key))edition.actions[key]()
 })
 document.addEventListener('change',e=>{
   if(e.target.id==='shortcuts'){
@@ -1839,46 +1914,35 @@ document.addEventListener('change',e=>{
     drawRail()
   }
 })
+// The public planner uses the same analysis as the study, without its questionnaire.
+const edition={
+  approveChange(next,reset){
+    const losesDraft=reset?memo.size>0:invalidDrafts(next).length>0
+    if(!losesDraft&&!(reset&&dirty))return true
+    const warning=losesDraft?'This will clear edited questions. Cancel to copy them first.':'This will replace unsaved progress. Cancel to export it first.'
+    return window.confirm(warning+' Continue?')
+  },
+  rail(){return this.railLink},
+  railLink:'<a class="homeLink" href="../index.html" target="_blank" rel="noopener noreferrer">Prompt builder ↗</a>',
+  intro:()=>!data.fictional ?
+    '<p class="saveHint">This tab doesn’t autosave. Use Export to keep your project and copy draft questions separately.</p>':
+    tab==='profiles' && mode===1 ?
+    '<div class="sampleGuide"><span>Explore these fictional paths or compare anonymous histories you enter yourself.</span>'+
+    btn('new',icon('plus')+' New analysis','secondary')+'</div>':''
+}
 
-const prompts=[
-  'What would you do this week, and why?',
-  'Which examples helped you decide? Why was one left out?',
-  'Where did you get stuck, or what would you change?'
-]
-const notesDraft=new Map()
-function exercise(){
-  openBox('An hour for your next move',`<div class="stack brief">
-    <p>You moved from data analyst to product analyst. Now you want to become a product manager. You have one hour this week to prepare.</p>
-    <p>What would you spend it on? Find two people whose paths are closest to yours. Be ready to explain your choice and why one profile was left out.</p>
-    <p class="desc">Use the fictional example for this task. Footsteps sends nothing and keeps your feedback only in this tab. You can return to <b>Test task</b> at any time to review the prompt or write feedback.</p>
-    <div class="row">${btn('close','Explore the planner '+icon('right'),'primary')+pilotButton('feedback','Write feedback')}</div>
-  </div>`)
-}
-function feedback(){
-  openBox('Your feedback',`<div class="stack brief">
-    <p class="desc">Optional. Leave out names, employers and personal details. Only your answers and these questions will be copied. You decide whether to share them.</p>
-    ${prompts.map((q,i)=>`<label class="field">${q}<textarea data-answer="${i}" rows="2" maxlength="1500">${h(notesDraft.get(i)||'')}</textarea></label>`).join('')}
-    <div class="row">${pilotButton('copyNotes',icon('copy')+' Copy feedback','primary')+btn('close','Keep exploring','quiet')}</div>
-    <div id="feedbackStatus" role="status"></div></div>`)
-}
+// Never persist a private project implicitly. Warn on browser Back or reload
+// when the browser allows it, including while a form is still being filled.
+let editingForm=false
 document.addEventListener('input',e=>{
-  if(e.target.hasAttribute('data-answer'))notesDraft.set(Number(e.target.dataset.answer),e.target.value)
+  if(modal.open&&e.target.matches('input[type=text],textarea:not([readonly])'))editingForm=true
 })
-function feedbackText(){
-  return prompts.map((q,i)=>notesDraft.get(i)?.trim()?q+'\n'+notesDraft.get(i).trim():'').filter(Boolean).join('\n\n')
-}
-async function copyNotes(){
-  const text=feedbackText()
-  const status=$('feedbackStatus')
-  if(!text){status.textContent='Write at least one answer first.';return}
-  try{
-    await navigator.clipboard.writeText(text)
-    status.textContent='Copied. Paste it into a message if you’d like to share it.'
-  }catch{
-    status.innerHTML='<label class="field">Select and copy your feedback<textarea readonly rows="5">'+h(text)+'</textarea></label>'
-    status.querySelector('textarea').select()
-  }
-}
+modal.addEventListener?.('close',()=>{editingForm=false})
+window.addEventListener?.('beforeunload',e=>{
+  if(!dirty&&!memo.size&&!editingForm)return
+  e.preventDefault()
+  e.returnValue=true
+})
 document.addEventListener('input',e=>{
   if(e.target.hasAttribute('data-memo'))memo.set(e.target.dataset.memo,e.target.value)
 })

@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src data:; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23165942%22/%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M4%2018h6v9H4zm9-6h6v15h-6zm9-7h6v22h-6z%22/%3E%3C/svg%3E">
 <title>Alumni search prompt generator for ChatGPT and Claude · Footsteps</title>
 <meta name="description" content="Find alumni at companies you want to join. Build a free prompt to search by career path or current role and get a question to ask each person.">
 <link rel="canonical" href="https://gsongg1.github.io/footsteps/">
@@ -15,16 +16,16 @@
 <meta property="og:image" content="https://gsongg1.github.io/footsteps/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="font.css?v=ade148bbea3d">
-<link rel="stylesheet" href="style.css?v=dc30739dddbb">
-<script src="demo.js?v=b359d8cb83ea" defer></script>
+<link rel="stylesheet" href="style.css?v=4733a7a0da7a">
+<script src="demo.js?v=73328a20e13c" defer></script>
 </head>
 <body id="top">
 <header><a class="brand" href="#top"><svg width="31" height="29" viewBox="0 0 31 29" fill="currentColor" aria-hidden="true"><rect x="0" y="15" width="8" height="12" rx="1"/><rect x="11" y="8" width="8" height="19" rx="1"/><rect x="22" y="1" width="8" height="26" rx="1"/></svg>Footsteps</a>
-<nav><a href="#example">Example</a><a href="#install">Install skill</a><a href="https://github.com/gsongg1/footsteps">GitHub ↗</a></nav></header>
+<nav><a href="#example">Example</a><!-- site only --><a href="pilot/index.html" target="_blank" rel="noopener" class="planner">Career planner <span aria-hidden="true">↗</span></a><!-- /site only --></nav></header>
 <main>
 <section class="hero">
 <div><h1 class="ts-title">Find alumni who made<br> your career move.</h1>
-<p>Build a prompt for ChatGPT or Claude. Use it in a chat with web search to find up to three alumni and a question to ask each one.</p></div>
+<p>Build a prompt for ChatGPT or Claude to find up to three alumni and a question for each. Or copy search terms to try yourself.</p></div>
 <svg class="landscape" viewBox="0 0 480 212" fill="none" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55">
 <defs>
 <g id="pine"><path fill="#b2cdbb" d="M0 0l-7 20h4l-7 14h20L3 20h4Z"/><path d="M0 16v26"/></g>
@@ -61,6 +62,7 @@
 <section id="try" class="desk" aria-label="Alumni search prompt generator">
 <div class="editor">
 <div class="bar"><h2>Your search</h2><button class="link" id="reset" type="button">Clear example</button></div>
+<p class="privacy">Entries stay in this tab. Leave out names and contact details. <a href="#privacy">Privacy</a></p>
 <fieldset><legend>Match by</legend>
 <div class="tabs">
 <label><input type="radio" name="mode" id="path" checked autocomplete="off"><span>Career path</span></label>
@@ -81,29 +83,38 @@
 <input type="text" id="companies" maxlength="160" required value="Anthropic, OpenAI" placeholder="e.g. Microsoft, Shopify" autocomplete="off" spellcheck="false" aria-describedby="separator">
 <small id="separator">Separate companies with commas.</small>
 <p id="error" role="status"></p>
+<details id="manual" hidden>
+<summary>Search on your own</summary>
+<p>Review each line before copying it into a search engine. These searches leave out your job history. Check official school and employer sources.</p>
+<div><pre id="query1"></pre><button data-copy="query1" aria-describedby="query1">Copy search terms</button></div>
+<div><pre id="query2"></pre><button data-copy="query2" aria-describedby="query2">Copy search terms</button></div>
+<div><pre id="query3"></pre><button data-copy="query3" aria-describedby="query3">Copy search terms</button></div>
+</details>
 </div>
 <article class="sheet" aria-labelledby="preview">
 <div class="bar"><h2 id="preview">Your prompt</h2><span id="sample">Example</span></div>
 <div id="generated" tabindex="0"></div>
 <div class="actions">
 <button class="ts-button" data-copy="generated" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/></svg>Copy prompt</button>
-<small>Paste into a chat with web search enabled.</small>
+<small>Review before copying. Use a chat with web search.</small>
 </div>
 </article>
 </section>
 <noscript>Enable JavaScript to build your prompt or use the general prompt below.</noscript>
-<p class="privacy">Entries stay in this tab until you copy. Your chat provider receives what you paste. <a href="#privacy">Privacy</a></p>
+<p class="privacy">Copying puts the text on your device’s clipboard. Your chat or search provider receives what you paste.</p>
 <section id="example" class="info">
 <div><h2>Who would you miss by searching job titles?</h2>
 <p>Kai went from data engineering to product management, then moved into partnerships. A search for current product managers would miss that shared move.</p>
-<p>Change the starting job to see how the recommendation changes for a current PM search.</p></div>
+<p>Try the other starting jobs to see a different search. Those examples look for current product managers who also made your move into AI product management.</p></div>
 <div class="paper">
 <div class="meta">Fictional example <span>Cedar AI</span></div>
 <label for="choice">Where did you start?</label>
 <select id="choice">
-<option>Data engineering</option><option>Data analysis</option><option>Sales operations</option><option>Design research</option>
+<optgroup label="Career path"><option>Data engineering</option></optgroup>
+<optgroup label="Current product managers"><option>Data analysis</option><option>Sales operations</option><option>Design research</option></optgroup>
 </select>
 <div id="result" aria-live="polite" aria-atomic="true">
+<small id="demoMode">Career path · Any current title</small>
 <div class="route"><div id="first">Data Engineer</div><div id="second">Product Manager</div><div id="last">Partnerships Lead</div></div>
 <h2 id="name">Kai Lane</h2>
 <p id="why">You both moved from data engineering to product. A search for current PMs would miss Kai.</p>
@@ -117,9 +128,12 @@
 
 <section class="info"><h2>How to use Footsteps</h2><div>
 <p>Choose <strong>Career path</strong> to look for alumni with a job in common, whatever they do today. Choose <strong>Current role</strong> to find people doing a particular job now.</p>
-<p>Copy your prompt into a new chat with web search enabled. Check the cited sources before relying on a match. If the search comes up empty, change one company and try again.</p>
-<p><a href="https://gsongg1.github.io/footsteps/find-alumni.html">How to find alumni at a company</a><br>
-<a href="https://gsongg1.github.io/footsteps/informational-interview.html">Questions for an informational interview</a></p>
+<p>Copy your prompt into a new chat with web search enabled. If the chat can’t safely check official sources, it should give you search terms to try yourself. Check school attendance and current employment before relying on a match. If the search comes up empty, change one company and try again.</p>
+<!-- site only -->
+<p>Already have career histories? Compare them without names in the <a href="pilot/index.html" target="_blank" rel="noopener">career planner</a>. It opens in a new tab without your entries.</p>
+<p><a href="find-alumni.html">How to find alumni at a company</a><br>
+<a href="informational-interview.html">Questions for an informational interview</a></p>
+<!-- /site only -->
 <details id="instructions"><summary>Read the general prompt</summary><pre id="prompt">Act as Footsteps. Find up to three people I could learn from. Start with whom I should approach first and why.
 
 Use my school, work history and goal from this conversation. Ask one short question only for missing essentials. No résumé or link required. Use one to three employers. For a category like “frontier labs”, pick up to three relevant employers and name them.
@@ -134,17 +148,13 @@ Use structured facts and citations from official HTTPS directories only. Check t
 
 For each person include the current title, employer, school, why they are relevant, what differs or is unknown, and one question about a specific detail in their history. Cite opened sources inline. Include a LinkedIn link only if published by the official employer directory. Do not visit LinkedIn or guess a URL. Finish with the number checked and any gaps. Report interrupted coverage without widening. Return fewer people when evidence is sparse.</pre></details>
 <button data-copy="prompt">Copy general prompt</button></div></section>
-<section class="info" id="install"><h2>Install the skill.</h2><div><p>For repeat searches, the agent can plan searches and rank dated histories locally. Use Node.js 20 or newer in a project you trust. Review the <a href="https://github.com/gsongg1/footsteps/tree/main/skills/footsteps">skill files</a> first.</p>
-<pre id="command">npx skills add gsongg1/footsteps --skill footsteps</pre>
-<button data-copy="command">Copy install command</button>
-<p>Choose your agent, open a fresh chat and ask it to “Use Footsteps to show the fictional path demo.”</p></div></section>
 
 <section class="info" id="privacy"><h2>What stays private?</h2><div>
 <p>This page processes entries locally. It has no analytics, account or upload. Copying puts the visible text on your device’s clipboard. Nothing posts automatically.</p>
 <p>Your chat and search providers have their own policies. Use job titles only. Leave out names, contact details and sensitive information. The prompt asks the chat to keep your work history out of public searches.</p>
-<p><a href="https://github.com/gsongg1/footsteps/blob/main/tests/README.md">Read about accuracy and limitations</a></p></div></section>
+</div></section>
 </main>
-<footer><a href="https://github.com/gsongg1/footsteps/blob/main/SECURITY.md">Security notes</a><a href="OFL.txt">Instrument Sans license</a></footer>
+<footer><a href="#top">Back to top</a><a href="OFL.txt">Instrument Sans license</a></footer>
 <div id="notice" role="status"></div>
 </body>
 </html>

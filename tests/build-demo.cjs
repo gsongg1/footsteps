@@ -15,6 +15,10 @@ for (const page of ['index.html','find-alumni.html','informational-interview.htm
 const html=read('index.html').replace(/<link rel="stylesheet" href="font.css\?v=[a-f0-9]+">[^]*?<script src="demo.js\?v=[a-f0-9]+" defer><\/script>/,()=>'<style>'+css+'</style>')
 .replace('</body>',()=>'<script>'+js+'</script>\n</body>')
 .replace("style-src 'self'; script-src 'self';","style-src "+hash(css)+"; script-src "+hash(js)+";")
-.replace('<a href="OFL.txt">','<a href="https://github.com/gsongg1/footsteps/blob/main/docs/OFL.txt">')
-.replace('</html>',()=>'</html>\n<!--\n'+read('OFL.txt').replaceAll('--','—')+'\n-->\n')
+.replace(/<!-- site only -->[^]*?<!-- \/site only -->/g,'')
+.replace(/^(?:<link rel="canonical"|<meta (?:property="og:|name="twitter:)).*\n/gm,'')
+.replace('<a href="OFL.txt">Instrument Sans license</a>',()=>{
+  const license=read('OFL.txt').replaceAll('&','&amp;').replaceAll('<','&lt;')
+  return '<details><summary>Instrument Sans license</summary><pre>'+license+'</pre></details>'
+})
 fs.writeFileSync('docs/Footsteps.html',html)
